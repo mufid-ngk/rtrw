@@ -2,12 +2,18 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SI-RTRW Online (Supabase)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SI-RTRW Online</title>
 
-  <!-- Pengaturan PWA (Opsional jika dipakai bersama manifest.json & sw.js) -->
+  <!-- Konfigurasi PWA -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#1e3a8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SI-RTRW">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -21,6 +27,16 @@
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- BANNER OFFLINE -->
+  <div id="offlineBanner" class="fixed top-0 left-0 right-0 z-[60] hidden bg-rose-600 text-white text-center py-2 px-4 text-xs font-semibold shadow-md">
+    <i class="fa-solid fa-wifi mr-1"></i> Koneksi internet terputus. Perubahan data membutuhkan akses internet ke Supabase.
+  </div>
+
+  <!-- TOMBOL INSTALL PWA MENGAMBANG -->
+  <button id="installBtn" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-3 rounded-full shadow-xl transition active:scale-95">
+    <i class="fa-solid fa-download"></i> Install Aplikasi
+  </button>
 
   <!-- LOADING OVERLAY -->
   <div id="loadingOverlay" class="fixed inset-0 bg-slate-900/40 z-50 hidden items-center justify-center backdrop-blur-[1px]">
@@ -221,7 +237,6 @@
           </div>
         </div>
 
-        <!-- SUBTAB IURAN -->
         <div id="keu-iuran" class="space-y-4">
           <div class="bg-white p-4 rounded-xl shadow-sm border flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2">
@@ -245,7 +260,6 @@
           </div>
         </div>
 
-        <!-- SUBTAB KAS -->
         <div id="keu-kas" class="hidden space-y-4">
           <div class="flex justify-end gap-2">
             <button onclick="exportCSV('kas')" class="bg-slate-700 text-white text-sm px-3 py-2 rounded-lg"><i class="fa-solid fa-file-csv mr-1"></i> Ekspor CSV</button>
@@ -375,10 +389,56 @@
     let currentPin = sessionStorage.getItem('rtrw_pin') || '';
     let db = { settings: {}, warga: [], iuran: [], kas: [], surat: [], pengumuman: [], ronda: [], pengaduan: [] };
     let kasChartInstance = null;
+    let deferredPrompt = null;
 
     const todayStr = () => new Date().toISOString().split('T')[0];
     const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
     const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    // =========================================================
+    // PWA: SERVICE WORKER, INSTALL PROMPT, & DETEKSI OFFLINE
+    // =========================================================
+    function initPWA() {
+      const offlineBanner = document.getElementById('offlineBanner');
+      const installBtn = document.getElementById('installBtn');
+
+      const updateOnlineStatus = () => {
+        offlineBanner.classList.toggle('hidden', navigator.onLine);
+      };
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+      updateOnlineStatus();
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('PWA Service Worker aktif'))
+          .catch(err => console.warn('SW gagal:', err));
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('flex');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('flex');
+        }
+        deferredPrompt = null;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installBtn.classList.add('hidden');
+        installBtn.classList.remove('flex');
+        showToast('Aplikasi SI-RTRW berhasil di-install!');
+      });
+    }
 
     function showLoading(show, text = 'Memproses data...') {
       document.getElementById('loadingText').textContent = text;
@@ -462,23 +522,13 @@
       const nom = Number(nominal) || 0;
 
       const r1 = await sb.from('iuran').upsert({
-        id: iuranId,
-        wargaId,
-        namaWarga,
-        bulan,
-        nominal: nom,
-        tanggalBayar: today,
-        status: 'Lunas'
+        id: iuranId, wargaId, namaWarga, bulan, nominal: nom, tanggalBayar: today, status: 'Lunas'
       }, { onConflict: 'id' });
       if (r1.error) throw new Error(r1.error.message);
 
       const r2 = await sb.from('kas').upsert({
-        id: `KAS-${iuranId}`,
-        tanggal: today,
-        jenis: 'Pemasukan',
-        kategori: 'Iuran Bulanan',
-        keterangan: `Iuran ${bulan} - ${namaWarga}`,
-        nominal: nom
+        id: `KAS-${iuranId}`, tanggal: today, jenis: 'Pemasukan', kategori: 'Iuran Bulanan',
+        keterangan: `Iuran ${bulan} - ${namaWarga}`, nominal: nom
       }, { onConflict: 'id' });
       if (r2.error) throw new Error(r2.error.message);
     }
@@ -539,10 +589,8 @@
     // INISIALISASI & LOGIN
     // =========================================================
     window.onload = () => {
+      initPWA();
       document.getElementById('iuranBulan').value = todayStr().substring(0, 7);
-      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
       if (currentPin) {
         initAppWithPin(currentPin);
       }
