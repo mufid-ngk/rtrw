@@ -1,4 +1,4 @@
-const CACHE_NAME = "si-rtrw-supabase-v1";
+const CACHE_NAME = "si-rtrw-supabase-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
