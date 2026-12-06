@@ -1,7 +1,7 @@
 {
   "name": "Sistem Informasi RT/RW Online",
   "short_name": "SI-RTRW",
-  "description": "Aplikasi Manajemen Pengurus RT/RW berbasis Google Sheets",
+  "description": "Aplikasi Manajemen Pengurus RT/RW berbasis Supabase",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
