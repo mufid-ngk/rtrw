@@ -49,49 +49,95 @@
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-lg shadow-lg text-sm"></div>
 
-  <!-- LOGIN SCREEN (DUAL ROLE: WARGA & PENGURUS) -->
+  <!-- LOGIN SCREEN (3 ROLE: WARGA, PENGURUS RT, ADMIN) -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900">
-    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-7 text-center">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-7 text-center">
       <div class="w-16 h-16 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
         <i class="fa-solid fa-house-chimney-user"></i>
       </div>
       <h1 class="text-2xl font-bold text-slate-800">SI-RTRW Online</h1>
-      <p class="text-sm text-slate-500 mt-1 mb-5">Pilih peran untuk masuk ke layanan RT/RW</p>
+      <p class="text-sm text-slate-500 mt-1 mb-5">Pilih peran untuk masuk ke sistem RT/RW</p>
 
-      <!-- Tab Pilihan Role -->
-      <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl mb-5 text-sm font-semibold">
-        <button type="button" id="loginTabWarga" onclick="switchLoginRole('warga')" class="py-2 rounded-lg bg-white text-blue-700 shadow-sm transition">
+      <!-- Tab Pilihan 3 Role -->
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl mb-5 text-xs sm:text-sm font-semibold">
+        <button type="button" id="loginTabWarga" onclick="switchLoginRole('warga')" class="py-2 rounded-lg bg-white text-emerald-700 shadow-sm transition">
           <i class="fa-solid fa-user mr-1"></i> Warga
         </button>
         <button type="button" id="loginTabPengurus" onclick="switchLoginRole('pengurus')" class="py-2 rounded-lg text-slate-500 hover:text-slate-700 transition">
-          <i class="fa-solid fa-user-shield mr-1"></i> Pengurus
+          <i class="fa-solid fa-user-tie mr-1"></i> Pengurus RT
+        </button>
+        <button type="button" id="loginTabAdmin" onclick="switchLoginRole('admin')" class="py-2 rounded-lg text-slate-500 hover:text-slate-700 transition">
+          <i class="fa-solid fa-user-shield mr-1"></i> Admin
         </button>
       </div>
 
-      <!-- Form Login Warga -->
-      <form id="formLoginWarga" onsubmit="handleWargaLogin(event)" class="space-y-4">
+      <!-- Form Login Warga (NIK + PIN) -->
+      <form id="formLoginWarga" onsubmit="handleWargaLogin(event)" class="space-y-3.5 text-left">
         <div>
-          <label class="block text-left text-xs font-semibold text-slate-600 mb-1">Nomor Induk Kependudukan (NIK)</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Induk Kependudukan (NIK)</label>
           <input type="text" id="nikInput" required placeholder="Masukkan 16 digit NIK terdaftar"
-            class="w-full px-4 py-3 text-center tracking-wider text-base border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Warga</label>
+          <div class="relative">
+            <input type="password" id="wargaPinInput" required placeholder="Masukkan PIN Anda"
+              class="w-full px-4 py-2.5 pr-10 text-sm tracking-widest border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <button type="button" onclick="togglePass('wargaPinInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
         </div>
         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition">
           <i class="fa-solid fa-right-to-bracket mr-2"></i>Masuk sebagai Warga
         </button>
-        <p class="text-xs text-slate-400">Gunakan NIK yang telah didaftarkan oleh pengurus RT.<br>(Demo: <b>3571011205800001</b>)</p>
+        <p class="text-xs text-slate-400 text-center">PIN awal default: <b>123456</b> (dapat diubah sendiri setelah login).<br>Demo NIK: <b>3571011205800001</b></p>
       </form>
 
-      <!-- Form Login Pengurus -->
-      <form id="formLoginPengurus" onsubmit="handlePengurusLogin(event)" class="hidden space-y-4">
+      <!-- Form Login Pengurus RT (Username + PIN) -->
+      <form id="formLoginPengurus" onsubmit="handlePengurusLogin(event)" class="hidden space-y-3.5 text-left">
         <div>
-          <label class="block text-left text-xs font-semibold text-slate-600 mb-1">PIN Pengurus RT/RW</label>
-          <input type="password" id="pinInput" required placeholder="Contoh: 123456"
-            class="w-full px-4 py-3 text-center tracking-widest text-lg border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Username Pengurus RT</label>
+          <input type="text" id="pengurusUserInput" required placeholder="Contoh: ketuart03"
+            class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Pengurus RT</label>
+          <div class="relative">
+            <input type="password" id="pengurusPinInput" required placeholder="Masukkan PIN"
+              class="w-full px-4 py-2.5 pr-10 text-sm tracking-widest border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <button type="button" onclick="togglePass('pengurusPinInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
         </div>
         <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl transition">
-          <i class="fa-solid fa-shield-halved mr-2"></i>Masuk sebagai Pengurus
+          <i class="fa-solid fa-user-tie mr-2"></i>Masuk sebagai Pengurus RT
         </button>
-        <p class="text-xs text-slate-400">PIN default awal: <b>123456</b> (ubah di menu Pengaturan)</p>
+        <p class="text-xs text-slate-400 text-center">Akses penuh operasional RT (kecuali kelola akun pengurus).<br>Demo: <b>ketuart03</b> / PIN <b>123456</b></p>
+      </form>
+
+      <!-- Form Login Admin (Khusus Kelola Pengurus RT) -->
+      <form id="formLoginAdmin" onsubmit="handleAdminLogin(event)" class="hidden space-y-3.5 text-left">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Username Admin</label>
+          <input type="text" id="adminUserInput" required placeholder="Contoh: admin"
+            class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">PIN Admin</label>
+          <div class="relative">
+            <input type="password" id="adminPinInput" required placeholder="Masukkan PIN Admin"
+              class="w-full px-4 py-2.5 pr-10 text-sm tracking-widest border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            <button type="button" onclick="togglePass('adminPinInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white font-semibold py-3 rounded-xl transition">
+          <i class="fa-solid fa-shield-halved mr-2"></i>Masuk sebagai Admin
+        </button>
+        <p class="text-xs text-slate-400 text-center">Khusus untuk mengelola akun Pengurus RT.<br>Default: <b>admin</b> / PIN <b>123456</b></p>
       </form>
     </div>
   </div>
@@ -123,33 +169,45 @@
           </div>
         </div>
         <!-- Badge Role Aktif -->
-        <div id="roleBadgeBox" class="mt-3 px-3 py-2 rounded-lg bg-blue-900/70 text-xs flex items-center justify-between">
-          <span id="roleUserName" class="font-semibold truncate text-white">Pengurus</span>
-          <span id="roleTag" class="px-2 py-0.5 rounded bg-blue-600 text-[10px] font-bold uppercase">Admin</span>
+        <div id="roleBadgeBox" class="mt-3 px-3 py-2 rounded-lg bg-blue-900/70 text-xs flex items-center justify-between gap-2">
+          <span id="roleUserName" class="font-semibold truncate text-white">-</span>
+          <span id="roleTag" class="px-2 py-0.5 rounded bg-blue-600 text-[10px] font-bold uppercase shrink-0">-</span>
         </div>
       </div>
 
       <nav class="flex-1 p-3 space-y-1 overflow-y-auto text-sm">
-        <button onclick="showPage('dashboard')" id="nav-dashboard" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
+        <!-- MENU KHUSUS ADMIN (HANYA PENGURUS RT & PIN ADMIN) -->
+        <button onclick="showPage('kelola-pengurus')" id="nav-kelola-pengurus" class="admin-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
+          <i class="fa-solid fa-users-gear w-5"></i> Kelola Pengurus RT
+        </button>
+        <button onclick="showPage('admin-pin')" id="nav-admin-pin" class="admin-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
+          <i class="fa-solid fa-key w-5"></i> Ubah PIN Admin
+        </button>
+
+        <!-- MENU OPERASIONAL (PENGURUS RT & WARGA) -->
+        <button onclick="showPage('dashboard')" id="nav-dashboard" class="operasional-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
         </button>
         <button onclick="showPage('warga')" id="nav-warga" class="pengurus-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-users w-5"></i> Data Warga & KK
         </button>
-        <button onclick="showPage('keuangan')" id="nav-keuangan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
+        <button onclick="showPage('keuangan')" id="nav-keuangan" class="operasional-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-wallet w-5"></i> Keuangan & Iuran
         </button>
-        <button onclick="showPage('surat')" id="nav-surat" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
+        <button onclick="showPage('surat')" id="nav-surat" class="operasional-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-file-signature w-5"></i> Surat Pengantar
         </button>
-        <button onclick="showPage('info')" id="nav-info" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
+        <button onclick="showPage('info')" id="nav-info" class="operasional-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-bullhorn w-5"></i> Pengumuman & Ronda
         </button>
-        <button onclick="showPage('pengaduan')" id="nav-pengaduan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
+        <button onclick="showPage('pengaduan')" id="nav-pengaduan" class="operasional-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-comments w-5"></i> Pengaduan Warga
         </button>
         <button onclick="showPage('pengaturan')" id="nav-pengaturan" class="pengurus-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-gear w-5"></i> Pengaturan RT/RW
+        </button>
+        <button onclick="showPage('warga-pin')" id="nav-warga-pin" class="warga-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
+          <i class="fa-solid fa-key w-5"></i> Ubah PIN Saya
         </button>
       </nav>
 
@@ -168,14 +226,102 @@
 
     <!-- MAIN CONTENT -->
     <main class="flex-1 p-4 md:p-6 overflow-y-auto">
-      <!-- PAGE: DASHBOARD -->
-      <section id="page-dashboard" class="page-section space-y-6">
+
+      <!-- ===================================================== -->
+      <!-- PAGE KHUSUS ADMIN: KELOLA PENGURUS RT -->
+      <!-- ===================================================== -->
+      <section id="page-kelola-pengurus" class="page-section hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-800">Kelola Akun Pengurus RT</h1>
+            <p class="text-sm text-slate-500">Panel khusus Admin untuk menambah, mengubah, menonaktifkan, atau menghapus akun Pengurus RT</p>
+          </div>
+          <button onclick="openPengurusModal()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">
+            <i class="fa-solid fa-user-plus mr-1"></i> Tambah Pengurus RT
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <p class="text-xs text-slate-500 font-medium">Total Pengurus RT</p>
+            <h3 id="statPgrTotal" class="text-2xl font-bold text-indigo-700 mt-1">0</h3>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <p class="text-xs text-slate-500 font-medium">Pengurus Aktif</p>
+            <h3 id="statPgrAktif" class="text-2xl font-bold text-emerald-600 mt-1">0</h3>
+          </div>
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+            <p class="text-xs text-slate-500 font-medium">Pengurus Nonaktif</p>
+            <h3 id="statPgrNonaktif" class="text-2xl font-bold text-rose-600 mt-1">0</h3>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-3">
+          <input type="text" id="searchPengurus" oninput="renderPengurus()" placeholder="Cari nama, username, jabatan, atau RT/RW..."
+            class="flex-1 min-w-[200px] px-3 py-2 border rounded-lg text-sm">
+          <select id="filterStatusPengurus" onchange="renderPengurus()" class="px-3 py-2 border rounded-lg text-sm">
+            <option value="">Semua Status</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 border-b">
+              <tr>
+                <th class="p-3">Nama & Jabatan</th>
+                <th class="p-3">Username Login</th>
+                <th class="p-3">Wilayah RT/RW</th>
+                <th class="p-3">No. HP</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tablePengurus" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PAGE KHUSUS ADMIN: UBAH PIN ADMIN -->
+      <section id="page-admin-pin" class="page-section hidden max-w-lg space-y-4">
+        <div>
+          <h1 class="text-2xl font-bold">Ubah PIN Admin</h1>
+          <p class="text-sm text-slate-500">Perbarui PIN untuk akun Admin yang sedang login</p>
+        </div>
+        <form onsubmit="handleChangeAdminPin(event)" class="bg-white p-6 rounded-xl shadow-sm border space-y-4 text-sm">
+          <div>
+            <label class="font-medium">Username Admin</label>
+            <input id="adminPinUser" readonly class="w-full mt-1 px-3 py-2 border rounded-lg bg-slate-100 text-slate-600">
+          </div>
+          <div>
+            <label class="font-medium">PIN Lama</label>
+            <input type="password" id="adminPinLama" required class="w-full mt-1 px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="font-medium">PIN Baru (minimal 4 karakter)</label>
+            <input type="password" id="adminPinBaru" minlength="4" required class="w-full mt-1 px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="font-medium">Konfirmasi PIN Baru</label>
+            <input type="password" id="adminPinKonf" minlength="4" required class="w-full mt-1 px-3 py-2 border rounded-lg">
+          </div>
+          <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white font-semibold px-5 py-2.5 rounded-lg">
+            <i class="fa-solid fa-key mr-1"></i> Simpan PIN Baru
+          </button>
+        </form>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- PAGE: DASHBOARD (PENGURUS RT & WARGA) -->
+      <!-- ===================================================== -->
+      <section id="page-dashboard" class="page-section hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 id="dashTitle" class="text-2xl font-bold text-slate-800">Dashboard</h1>
             <p id="dashSubtitle" class="text-sm text-slate-500">Ringkasan data wilayah RT/RW</p>
           </div>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <button onclick="showPage('warga'); openWargaModal();" class="pengurus-only bg-blue-700 hover:bg-blue-800 text-white text-sm px-3.5 py-2 rounded-lg">
               <i class="fa-solid fa-user-plus mr-1"></i> Tambah Warga
             </button>
@@ -184,6 +330,9 @@
             </button>
             <button onclick="showPage('pengaduan'); openPengaduanModal();" class="warga-only hidden bg-amber-600 hover:bg-amber-700 text-white text-sm px-3.5 py-2 rounded-lg">
               <i class="fa-solid fa-bullhorn mr-1"></i> Lapor Pengaduan
+            </button>
+            <button onclick="showPage('warga-pin')" class="warga-only hidden bg-slate-700 hover:bg-slate-800 text-white text-sm px-3.5 py-2 rounded-lg">
+              <i class="fa-solid fa-key mr-1"></i> Ubah PIN
             </button>
           </div>
         </div>
@@ -234,7 +383,7 @@
         </div>
       </section>
 
-      <!-- PAGE: WARGA (KHUSUS PENGURUS) -->
+      <!-- PAGE: WARGA (KHUSUS PENGURUS RT) -->
       <section id="page-warga" class="page-section hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h1 class="text-2xl font-bold">Data Warga & KK</h1>
@@ -399,9 +548,9 @@
         <div id="listPengaduan" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- PAGE: PENGATURAN (KHUSUS PENGURUS) -->
+      <!-- PAGE: PENGATURAN (KHUSUS PENGURUS RT) -->
       <section id="page-pengaturan" class="page-section hidden max-w-2xl space-y-4">
-        <h1 class="text-2xl font-bold">Pengaturan RT/RW & Keamanan</h1>
+        <h1 class="text-2xl font-bold">Pengaturan RT/RW & Keamanan Akun</h1>
         <form onsubmit="handleSaveSettings(event)" class="bg-white p-6 rounded-xl shadow-sm border space-y-4 text-sm">
           <div class="grid grid-cols-2 gap-4">
             <div><label class="font-medium">Nomor RT</label><input id="setRt" class="w-full mt-1 px-3 py-2 border rounded-lg" required></div>
@@ -418,10 +567,39 @@
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div><label class="font-medium">Nominal Iuran Default (Rp)</label><input type="number" id="setIuran" class="w-full mt-1 px-3 py-2 border rounded-lg" required></div>
-            <div><label class="font-medium text-rose-700">Ubah PIN Pengurus (Opsional)</label><input type="password" id="setPinBaru" placeholder="Kosongkan jika tidak diubah" class="w-full mt-1 px-3 py-2 border border-rose-300 rounded-lg"></div>
+            <div><label class="font-medium text-rose-700">Ubah PIN Akun Saya (Opsional)</label><input type="password" id="setPinBaru" minlength="4" placeholder="Kosongkan jika tidak diubah" class="w-full mt-1 px-3 py-2 border border-rose-300 rounded-lg"></div>
           </div>
           <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-5 py-2.5 rounded-lg">
             <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pengaturan
+          </button>
+        </form>
+      </section>
+
+      <!-- PAGE KHUSUS WARGA: UBAH PIN SENDIRI -->
+      <section id="page-warga-pin" class="page-section hidden max-w-lg space-y-4">
+        <div>
+          <h1 class="text-2xl font-bold">Ubah PIN Login Saya</h1>
+          <p class="text-sm text-slate-500">Jaga kerahasiaan akun Anda dengan mengganti PIN default secara berkala</p>
+        </div>
+        <form onsubmit="handleChangeWargaPin(event)" class="bg-white p-6 rounded-xl shadow-sm border space-y-4 text-sm">
+          <div>
+            <label class="font-medium">Nama & NIK</label>
+            <input id="wargaPinInfo" readonly class="w-full mt-1 px-3 py-2 border rounded-lg bg-slate-100 text-slate-600">
+          </div>
+          <div>
+            <label class="font-medium">PIN Lama</label>
+            <input type="password" id="wargaPinLama" required placeholder="Masukkan PIN saat ini" class="w-full mt-1 px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="font-medium">PIN Baru (minimal 4 karakter)</label>
+            <input type="password" id="wargaPinBaru" minlength="4" required placeholder="Buat PIN baru" class="w-full mt-1 px-3 py-2 border rounded-lg">
+          </div>
+          <div>
+            <label class="font-medium">Konfirmasi PIN Baru</label>
+            <input type="password" id="wargaPinKonf" minlength="4" required placeholder="Ulangi PIN baru" class="w-full mt-1 px-3 py-2 border rounded-lg">
+          </div>
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-lg">
+            <i class="fa-solid fa-key mr-1"></i> Simpan PIN Baru
           </button>
         </form>
       </section>
@@ -447,19 +625,30 @@
     const SUPABASE_KEY = "sb_publishable_lPAJmJ0Z_n6qDABkuahwJA_orgvVBrT";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Sesi Role: { role: 'pengurus', pin } ATAU { role: 'warga', warga: {...} }
+    // Sesi Role:
+    // { role: 'admin', user: {...}, pin }
+    // { role: 'pengurus', user: {...}, pin }
+    // { role: 'warga', warga: {...}, pin }
     let session = null;
     try { session = JSON.parse(sessionStorage.getItem('rtrw_session') || 'null'); } catch { session = null; }
 
-    let db = { settings: {}, warga: [], iuran: [], kas: [], surat: [], pengumuman: [], ronda: [], pengaduan: [] };
+    let db = { settings: {}, pengurus: [], warga: [], iuran: [], kas: [], surat: [], pengumuman: [], ronda: [], pengaduan: [] };
     let kasChartInstance = null;
     let deferredPrompt = null;
 
+    const isAdmin = () => session && session.role === 'admin';
     const isPengurus = () => session && session.role === 'pengurus';
     const isWarga = () => session && session.role === 'warga';
     const todayStr = () => new Date().toISOString().split('T')[0];
     const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
     const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+    function togglePass(inputId, btn) {
+      const el = document.getElementById(inputId);
+      const isPwd = el.type === 'password';
+      el.type = isPwd ? 'text' : 'password';
+      btn.innerHTML = isPwd ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+    }
 
     // =========================================================
     // PWA: SERVICE WORKER, INSTALL PROMPT, & OFFLINE
@@ -515,88 +704,151 @@
     }
 
     // =========================================================
-    // LOGIN DUAL ROLE
+    // LOGIN 3 ROLE: WARGA, PENGURUS RT, ADMIN
     // =========================================================
     function switchLoginRole(role) {
-      const tabW = document.getElementById('loginTabWarga');
-      const tabP = document.getElementById('loginTabPengurus');
-      const formW = document.getElementById('formLoginWarga');
-      const formP = document.getElementById('formLoginPengurus');
+      const tabs = {
+        warga: { btn: document.getElementById('loginTabWarga'), form: document.getElementById('formLoginWarga'), activeCls: 'py-2 rounded-lg bg-white text-emerald-700 shadow-sm transition' },
+        pengurus: { btn: document.getElementById('loginTabPengurus'), form: document.getElementById('formLoginPengurus'), activeCls: 'py-2 rounded-lg bg-white text-blue-700 shadow-sm transition' },
+        admin: { btn: document.getElementById('loginTabAdmin'), form: document.getElementById('formLoginAdmin'), activeCls: 'py-2 rounded-lg bg-white text-indigo-700 shadow-sm transition' }
+      };
+      const inactiveCls = 'py-2 rounded-lg text-slate-500 hover:text-slate-700 transition';
 
-      if (role === 'warga') {
-        tabW.className = 'py-2 rounded-lg bg-white text-blue-700 shadow-sm transition';
-        tabP.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-700 transition';
-        formW.classList.remove('hidden');
-        formP.classList.add('hidden');
-      } else {
-        tabP.className = 'py-2 rounded-lg bg-white text-blue-700 shadow-sm transition';
-        tabW.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-700 transition';
-        formP.classList.remove('hidden');
-        formW.classList.add('hidden');
+      Object.entries(tabs).forEach(([k, item]) => {
+        const active = k === role;
+        item.btn.className = active ? item.activeCls : inactiveCls;
+        item.form.classList.toggle('hidden', !active);
+      });
+    }
+
+    async function handleWargaLogin(e) {
+      e.preventDefault();
+      const nik = document.getElementById('nikInput').value.trim();
+      const pin = document.getElementById('wargaPinInput').value.trim();
+      showLoading(true, 'Memeriksa NIK & PIN Warga...');
+      try {
+        const { data, error } = await sb.from('warga').select('*').eq('nik', nik).maybeSingle();
+        if (error) throw new Error(error.message);
+        if (!data) {
+          showLoading(false);
+          return alert('NIK tidak ditemukan! Pastikan NIK Anda sudah didaftarkan oleh Pengurus RT.');
+        }
+        const savedPin = String(data.pin || '123456').trim();
+        if (pin !== savedPin) {
+          showLoading(false);
+          return alert('PIN Warga salah! (PIN default awal adalah 123456 jika belum pernah diubah).');
+        }
+        const { pin: _omit, ...safeWarga } = data;
+        session = { role: 'warga', warga: safeWarga, pin };
+        sessionStorage.setItem('rtrw_session', JSON.stringify(session));
+        await enterApp();
+      } catch (err) {
+        showLoading(false);
+        alert('Gagal login warga: ' + err.message);
       }
     }
 
     async function handlePengurusLogin(e) {
       e.preventDefault();
-      const pin = document.getElementById('pinInput').value.trim();
-      showLoading(true, 'Memeriksa PIN Pengurus...');
+      const username = document.getElementById('pengurusUserInput').value.trim();
+      const pin = document.getElementById('pengurusPinInput').value.trim();
+      showLoading(true, 'Memeriksa akun Pengurus RT...');
       try {
-        const res = await apiVerifyPin(pin);
-        if (res.ok) {
-          session = { role: 'pengurus', pin };
-          sessionStorage.setItem('rtrw_session', JSON.stringify(session));
-          await enterApp();
-        } else {
+        const { data, error } = await sb.from('pengurus').select('*').ilike('username', username).maybeSingle();
+        if (error) throw new Error(error.message);
+        if (!data) {
           showLoading(false);
-          alert(res.message);
+          return alert('Username Pengurus RT tidak ditemukan!');
         }
+        if (data.role !== 'Pengurus') {
+          showLoading(false);
+          return alert('Akun ini bukan akun Pengurus RT. Silakan masuk melalui tab Admin jika Anda adalah Admin.');
+        }
+        if (data.status !== 'Aktif') {
+          showLoading(false);
+          return alert('Akun Pengurus RT Anda sedang dinonaktifkan oleh Admin.');
+        }
+        if (String(data.pin || '').trim() !== pin) {
+          showLoading(false);
+          return alert('PIN Pengurus RT salah!');
+        }
+        const { pin: _omit, ...safeUser } = data;
+        session = { role: 'pengurus', user: safeUser, pin };
+        sessionStorage.setItem('rtrw_session', JSON.stringify(session));
+        await enterApp();
       } catch (err) {
         showLoading(false);
         alert('Gagal terhubung ke Supabase: ' + err.message);
       }
     }
 
-    async function handleWargaLogin(e) {
+    async function handleAdminLogin(e) {
       e.preventDefault();
-      const nik = document.getElementById('nikInput').value.trim();
-      showLoading(true, 'Mencari NIK Warga...');
+      const username = document.getElementById('adminUserInput').value.trim();
+      const pin = document.getElementById('adminPinInput').value.trim();
+      showLoading(true, 'Memeriksa akun Admin...');
       try {
-        const { data, error } = await sb.from('warga').select('*').eq('nik', nik).maybeSingle();
+        const { data, error } = await sb.from('pengurus').select('*').ilike('username', username).maybeSingle();
         if (error) throw new Error(error.message);
         if (!data) {
           showLoading(false);
-          alert('NIK tidak ditemukan! Pastikan NIK Anda sudah didaftarkan oleh Pengurus RT.');
-          return;
+          return alert('Username Admin tidak ditemukan!');
         }
-        session = { role: 'warga', warga: data };
+        if (data.role !== 'Admin' && data.role !== 'Super Admin') {
+          showLoading(false);
+          return alert('Akun ini tidak memiliki hak akses Admin!');
+        }
+        if (data.status !== 'Aktif') {
+          showLoading(false);
+          return alert('Akun Admin sedang nonaktif.');
+        }
+        if (String(data.pin || '').trim() !== pin) {
+          showLoading(false);
+          return alert('PIN Admin salah!');
+        }
+        const { pin: _omit, ...safeUser } = data;
+        session = { role: 'admin', user: safeUser, pin };
         sessionStorage.setItem('rtrw_session', JSON.stringify(session));
         await enterApp();
       } catch (err) {
         showLoading(false);
-        alert('Gagal memeriksa NIK: ' + err.message);
+        alert('Gagal terhubung ke Supabase: ' + err.message);
       }
     }
 
     async function enterApp() {
       showLoading(true, 'Mengambil data dari Supabase...');
       try {
-        if (isPengurus()) {
-          const check = await apiVerifyPin(session.pin);
-          if (!check.ok) throw new Error('Sesi PIN sudah tidak valid');
-        }
-        db = await apiGetAllData();
-        // Perbarui data profil warga jika login sebagai warga
-        if (isWarga()) {
-          const fresh = db.warga.find(w => w.nik === session.warga.nik);
-          if (!fresh) throw new Error('Data NIK Anda sudah tidak terdaftar');
-          session.warga = fresh;
+        // Re-validasi sesi aktif ke Supabase
+        if (isAdmin() || isPengurus()) {
+          const { data, error } = await sb.from('pengurus').select('*').eq('id', session.user.id).maybeSingle();
+          if (error) throw new Error(error.message);
+          if (!data || data.status !== 'Aktif' || String(data.pin || '').trim() !== String(session.pin || '').trim()) {
+            throw new Error('Sesi login tidak lagi valid. Silakan masuk kembali.');
+          }
+          const { pin: _omit, ...safeUser } = data;
+          session.user = safeUser;
           sessionStorage.setItem('rtrw_session', JSON.stringify(session));
+        } else if (isWarga()) {
+          const { data, error } = await sb.from('warga').select('*').eq('nik', session.warga.nik).maybeSingle();
+          if (error) throw new Error(error.message);
+          const savedPin = data ? String(data.pin || '123456').trim() : '';
+          if (!data || savedPin !== String(session.pin || '').trim()) {
+            throw new Error('Sesi login warga tidak lagi valid. Silakan masuk kembali.');
+          }
+          const { pin: _omit, ...safeWarga } = data;
+          session.warga = safeWarga;
+          sessionStorage.setItem('rtrw_session', JSON.stringify(session));
+        } else {
+          throw new Error('Sesi tidak dikenali.');
         }
 
+        db = await apiGetAllData();
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
         applyRoleUI();
         renderAll();
+        showPage(isAdmin() ? 'kelola-pengurus' : 'dashboard');
       } catch (err) {
         sessionStorage.removeItem('rtrw_session');
         session = null;
@@ -607,15 +859,25 @@
     }
 
     function applyRoleUI() {
-      const admin = isPengurus();
-      document.querySelectorAll('.pengurus-only').forEach(el => el.classList.toggle('hidden', !admin));
-      document.querySelectorAll('.warga-only').forEach(el => el.classList.toggle('hidden', admin));
+      const admin = isAdmin();
+      const pengurus = isPengurus();
+      const warga = isWarga();
+
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !admin));
+      document.querySelectorAll('.pengurus-only').forEach(el => el.classList.toggle('hidden', !pengurus));
+      document.querySelectorAll('.warga-only').forEach(el => el.classList.toggle('hidden', !warga));
+      document.querySelectorAll('.operasional-only').forEach(el => el.classList.toggle('hidden', admin));
 
       if (admin) {
-        document.getElementById('roleUserName').textContent = 'Pengurus RT/RW';
-        document.getElementById('roleTag').textContent = 'Pengurus';
-        document.getElementById('roleTag').className = 'px-2 py-0.5 rounded bg-blue-600 text-[10px] font-bold uppercase text-white';
-        document.getElementById('dashTitle').textContent = 'Dashboard Pengurus';
+        document.getElementById('roleUserName').textContent = session.user.nama || 'Admin';
+        document.getElementById('roleTag').textContent = 'Admin';
+        document.getElementById('roleTag').className = 'px-2 py-0.5 rounded bg-indigo-600 text-[10px] font-bold uppercase text-white shrink-0';
+        document.getElementById('adminPinUser').value = `${session.user.username} (${session.user.nama})`;
+      } else if (pengurus) {
+        document.getElementById('roleUserName').textContent = session.user.nama || 'Pengurus RT';
+        document.getElementById('roleTag').textContent = 'Pengurus RT';
+        document.getElementById('roleTag').className = 'px-2 py-0.5 rounded bg-blue-600 text-[10px] font-bold uppercase text-white shrink-0';
+        document.getElementById('dashTitle').textContent = `Dashboard ${session.user.jabatan || 'Pengurus RT'}`;
         document.getElementById('statSuratLabel').textContent = 'Surat Pending (Semua)';
         document.getElementById('iuranHint').textContent = 'Menandai lunas akan otomatis mencatat pemasukan di Buku Kas.';
         document.getElementById('suratSub').textContent = 'Kelola pengajuan, ubah status, dan cetak surat pengantar warga';
@@ -623,47 +885,54 @@
       } else {
         document.getElementById('roleUserName').textContent = session.warga.nama;
         document.getElementById('roleTag').textContent = 'Warga';
-        document.getElementById('roleTag').className = 'px-2 py-0.5 rounded bg-emerald-600 text-[10px] font-bold uppercase text-white';
+        document.getElementById('roleTag').className = 'px-2 py-0.5 rounded bg-emerald-600 text-[10px] font-bold uppercase text-white shrink-0';
         document.getElementById('dashTitle').textContent = `Halo, ${session.warga.nama}`;
         document.getElementById('statSuratLabel').textContent = 'Surat Saya (Pending)';
         document.getElementById('iuranHint').textContent = 'Menampilkan status iuran bulanan keluarga Anda (hubungi Bendahara untuk pembayaran).';
-        document.getElementById('suratSub').textContent = 'Ajukan surat pengantar dan cetak setelah disetujui (Selesai) oleh Pengurus';
+        document.getElementById('suratSub').textContent = 'Ajukan surat pengantar dan cetak setelah disetujui (Selesai) oleh Pengurus RT';
         document.getElementById('pengaduanSub').textContent = 'Kirim pengaduan dan pantau status tindak lanjutnya';
+        document.getElementById('wargaPinInfo').value = `${session.warga.nama} — NIK: ${session.warga.nik}`;
       }
     }
 
     // =========================================================
     // LAPISAN DATABASE SUPABASE
     // =========================================================
-    async function apiVerifyPin(pin) {
-      const { data, error } = await sb.from('pengaturan').select('value').eq('key', 'pin').maybeSingle();
-      if (error) throw new Error(error.message);
-      const validPin = data ? String(data.value).trim() : '123456';
-      if (String(pin).trim() !== validPin) return { ok: false, message: 'PIN Pengurus salah!' };
-      return { ok: true };
-    }
-
     async function apiGetAllData() {
-      const [pengaturan, warga, iuran, kas, surat, pengumuman, ronda, pengaduan] = await Promise.all([
-        sb.from('pengaturan').select('*'),
-        sb.from('warga').select('*').order('created_at', { ascending: true }),
-        sb.from('iuran').select('*').order('created_at', { ascending: true }),
+      const settingsRes = await sb.from('pengaturan').select('*');
+      if (settingsRes.error) throw new Error(settingsRes.error.message);
+      const settings = {};
+      (settingsRes.data || []).forEach(r => { if (r.key !== 'pin') settings[r.key] = r.value; });
+
+      // Role Admin: hanya memuat data Pengurus RT
+      if (isAdmin()) {
+        const pgrRes = await sb.from('pengurus').select('id, username, nama, jabatan, role, rt, rw, "noHp", status').eq('role', 'Pengurus');
+        if (pgrRes.error) throw new Error(pgrRes.error.message);
+        return {
+          settings,
+          pengurus: (pgrRes.data || []).sort((a, b) => (a.nama || '').localeCompare(b.nama || '')),
+          warga: [], iuran: [], kas: [], surat: [], pengumuman: [], ronda: [], pengaduan: []
+        };
+      }
+
+      // Role Pengurus RT & Warga: memuat data operasional (tanpa memuat PIN warga/pengurus)
+      const [warga, iuran, kas, surat, pengumuman, ronda, pengaduan] = await Promise.all([
+        sb.from('warga').select('id, nik, "noKk", nama, jk, rt, rw, alamat, "noHp", "statusHunian", "statusKeluarga"'),
+        sb.from('iuran').select('*'),
         sb.from('kas').select('*').order('tanggal', { ascending: true }),
-        sb.from('surat').select('*').order('created_at', { ascending: true }),
-        sb.from('pengumuman').select('*').order('created_at', { ascending: true }),
-        sb.from('ronda').select('*').order('created_at', { ascending: true }),
-        sb.from('pengaduan').select('*').order('created_at', { ascending: true })
+        sb.from('surat').select('*'),
+        sb.from('pengumuman').select('*'),
+        sb.from('ronda').select('*'),
+        sb.from('pengaduan').select('*')
       ]);
 
-      for (const res of [pengaturan, warga, iuran, kas, surat, pengumuman, ronda, pengaduan]) {
+      for (const res of [warga, iuran, kas, surat, pengumuman, ronda, pengaduan]) {
         if (res.error) throw new Error(res.error.message);
       }
 
-      const settings = {};
-      (pengaturan.data || []).forEach(r => { if (r.key !== 'pin') settings[r.key] = r.value; });
-
       return {
         settings,
+        pengurus: [],
         warga: warga.data || [],
         iuran: iuran.data || [],
         kas: kas.data || [],
@@ -676,10 +945,31 @@
 
     async function apiSaveItem(tableName, item) {
       const table = tableName.toLowerCase();
-      if (!item.id) item.id = tableName.substring(0, 3).toUpperCase() + '-' + Date.now();
+      const isEdit = Boolean(item.id);
       if (table === 'kas' || table === 'iuran') item.nominal = Number(item.nominal) || 0;
-      const { error } = await sb.from(table).upsert(item, { onConflict: 'id' });
-      if (error) throw new Error(error.message);
+
+      // Jangan timpa PIN lama jika form edit mengosongkan kolom PIN
+      if (isEdit && (table === 'warga' || table === 'pengurus')) {
+        if (!item.pin || String(item.pin).trim() === '') {
+          delete item.pin;
+        } else {
+          item.pin = String(item.pin).trim();
+        }
+      } else if (!isEdit && (table === 'warga' || table === 'pengurus')) {
+        item.pin = String(item.pin || '123456').trim();
+      }
+
+      if (isEdit) {
+        const id = item.id;
+        const payload = { ...item };
+        delete payload.id;
+        const { error } = await sb.from(table).update(payload).eq('id', id);
+        if (error) throw new Error(error.message);
+      } else {
+        item.id = tableName.substring(0, 3).toUpperCase() + '-' + Date.now();
+        const { error } = await sb.from(table).insert(item);
+        if (error) throw new Error(error.message);
+      }
     }
 
     async function apiDeleteItem(tableName, id) {
@@ -705,12 +995,18 @@
     }
 
     async function apiSaveSettings(payload) {
+      const newPin = payload.pin ? String(payload.pin).trim() : '';
       const rows = Object.entries(payload)
-        .filter(([k, v]) => !(k === 'pin' && (!v || String(v).trim() === '')))
+        .filter(([k]) => k !== 'pin')
         .map(([key, value]) => ({ key, value: String(value) }));
       const { error } = await sb.from('pengaturan').upsert(rows, { onConflict: 'key' });
       if (error) throw new Error(error.message);
-      return { newPin: payload.pin ? String(payload.pin).trim() : '' };
+
+      if (newPin && isPengurus()) {
+        const rPin = await sb.from('pengurus').update({ pin: newPin }).eq('id', session.user.id);
+        if (rPin.error) throw new Error(rPin.error.message);
+      }
+      return { newPin };
     }
 
     async function apiLoadDemoData() {
@@ -720,10 +1016,10 @@
       const defRw = db.settings.rw || '005';
       const ops = [
         sb.from('warga').upsert([
-          { id: 'WRG-1', nik: '3571011205800001', noKk: '3571010101080001', nama: 'Budi Santoso', jk: 'L', rt: defRt, rw: defRw, alamat: 'Jl. Melati No. 12', noHp: '081234567801', statusHunian: 'Tetap', statusKeluarga: 'Kepala Keluarga' },
-          { id: 'WRG-2', nik: '3571014508840002', noKk: '3571010101080001', nama: 'Siti Aminah', jk: 'P', rt: defRt, rw: defRw, alamat: 'Jl. Melati No. 12', noHp: '081234567802', statusHunian: 'Tetap', statusKeluarga: 'Istri' },
-          { id: 'WRG-3', nik: '3571012203780003', noKk: '3571010101080002', nama: 'Slamet Raharjo', jk: 'L', rt: defRt, rw: defRw, alamat: 'Jl. Melati No. 15', noHp: '081234567803', statusHunian: 'Tetap', statusKeluarga: 'Kepala Keluarga' },
-          { id: 'WRG-4', nik: '3571011909920004', noKk: '3571010101080003', nama: 'Andi Pratama', jk: 'L', rt: '004', rw: defRw, alamat: 'Jl. Kenanga No. 04', noHp: '081234567804', statusHunian: 'Kontrak', statusKeluarga: 'Kepala Keluarga' }
+          { id: 'WRG-1', nik: '3571011205800001', noKk: '3571010101080001', nama: 'Budi Santoso', jk: 'L', rt: defRt, rw: defRw, alamat: 'Jl. Melati No. 12', noHp: '081234567801', statusHunian: 'Tetap', statusKeluarga: 'Kepala Keluarga', pin: '123456' },
+          { id: 'WRG-2', nik: '3571014508840002', noKk: '3571010101080001', nama: 'Siti Aminah', jk: 'P', rt: defRt, rw: defRw, alamat: 'Jl. Melati No. 12', noHp: '081234567802', statusHunian: 'Tetap', statusKeluarga: 'Istri', pin: '123456' },
+          { id: 'WRG-3', nik: '3571012203780003', noKk: '3571010101080002', nama: 'Slamet Raharjo', jk: 'L', rt: defRt, rw: defRw, alamat: 'Jl. Melati No. 15', noHp: '081234567803', statusHunian: 'Tetap', statusKeluarga: 'Kepala Keluarga', pin: '123456' },
+          { id: 'WRG-4', nik: '3571011909920004', noKk: '3571010101080003', nama: 'Andi Pratama', jk: 'L', rt: '004', rw: defRw, alamat: 'Jl. Kenanga No. 04', noHp: '081234567804', statusHunian: 'Kontrak', statusKeluarga: 'Kepala Keluarga', pin: '123456' }
         ], { onConflict: 'id', ignoreDuplicates: true }),
         sb.from('kas').upsert([
           { id: 'KAS-1', tanggal: `${thisMonth}-01`, jenis: 'Pemasukan', kategori: 'Saldo Awal', keterangan: 'Saldo Kas Bulan Sebelumnya', nominal: 1500000 },
@@ -806,21 +1102,35 @@
     }
 
     function showPage(page) {
-      if (!isPengurus() && (page === 'warga' || page === 'pengaturan')) {
-        return showToast('Menu ini khusus Pengurus RT/RW');
+      const allowedPages = isAdmin()
+        ? ['kelola-pengurus', 'admin-pin']
+        : isPengurus()
+          ? ['dashboard', 'warga', 'keuangan', 'surat', 'info', 'pengaduan', 'pengaturan']
+          : ['dashboard', 'keuangan', 'surat', 'info', 'pengaduan', 'warga-pin'];
+
+      if (!allowedPages.includes(page)) {
+        return showToast('Anda tidak memiliki akses ke menu tersebut.');
       }
+
       document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
       document.getElementById('page-' + page).classList.remove('hidden');
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      document.getElementById('nav-' + page).classList.add('active');
+      const navEl = document.getElementById('nav-' + page);
+      if (navEl) navEl.classList.add('active');
       document.getElementById('sidebar').classList.add('-translate-x-full');
     }
 
     function renderAll() {
       const s = db.settings || {};
       const wilayah = `RT ${s.rt || '003'} / RW ${s.rw || '005'}`;
-      document.getElementById('sidebarWilayah').textContent = wilayah;
-      document.getElementById('mobileTitle').textContent = 'SI-RTRW ' + wilayah;
+      document.getElementById('sidebarWilayah').textContent = isAdmin() ? 'Panel Admin' : wilayah;
+      document.getElementById('mobileTitle').textContent = isAdmin() ? 'SI-RTRW Admin' : ('SI-RTRW ' + wilayah);
+
+      if (isAdmin()) {
+        renderPengurus();
+        return;
+      }
+
       document.getElementById('dashSubtitle').textContent = `${wilayah}, Kel. ${s.kelurahan || '-'}, Kec. ${s.kecamatan || '-'}, ${s.kota || '-'}`;
 
       if (isPengurus()) {
@@ -845,7 +1155,204 @@
       renderPengaduan();
     }
 
-    // Cari ID Kepala Keluarga dari KK yang sama untuk cek iuran warga
+    // =========================================================
+    // KELOLA PENGURUS RT (KHUSUS ADMIN)
+    // =========================================================
+    function renderPengurus() {
+      if (!isAdmin()) return;
+      const all = db.pengurus || [];
+      document.getElementById('statPgrTotal').textContent = all.length;
+      document.getElementById('statPgrAktif').textContent = all.filter(p => p.status === 'Aktif').length;
+      document.getElementById('statPgrNonaktif').textContent = all.filter(p => p.status !== 'Aktif').length;
+
+      const q = (document.getElementById('searchPengurus').value || '').toLowerCase();
+      const fs = document.getElementById('filterStatusPengurus').value;
+
+      const list = all.filter(p =>
+        (!fs || p.status === fs) &&
+        (
+          (p.nama || '').toLowerCase().includes(q) ||
+          (p.username || '').toLowerCase().includes(q) ||
+          (p.jabatan || '').toLowerCase().includes(q) ||
+          (p.rt || '').toLowerCase().includes(q) ||
+          (p.rw || '').toLowerCase().includes(q)
+        )
+      );
+
+      document.getElementById('tablePengurus').innerHTML = list.length ? list.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3">
+            <div class="font-semibold">${esc(p.nama)}</div>
+            <div class="text-xs text-slate-500">${esc(p.jabatan)}</div>
+          </td>
+          <td class="p-3 font-mono text-xs font-semibold text-indigo-700">${esc(p.username)}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-xs font-semibold">RT ${esc(p.rt || '-')} / RW ${esc(p.rw || '-')}</span></td>
+          <td class="p-3 text-slate-600">${esc(p.noHp || '-')}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded-full text-xs font-medium ${p.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${esc(p.status)}</span>
+          </td>
+          <td class="p-3 text-right space-x-2">
+            <button onclick="openPengurusModal('${esc(p.id)}')" class="text-blue-600 hover:underline text-xs font-medium">Edit</button>
+            <button onclick="resetPengurusPin('${esc(p.id)}','${esc(p.nama)}')" class="text-amber-600 hover:underline text-xs font-medium">Reset PIN</button>
+            <button onclick="removePengurus('${esc(p.id)}','${esc(p.nama)}')" class="text-rose-600 hover:underline text-xs font-medium">Hapus</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada akun Pengurus RT.</td></tr>';
+    }
+
+    function openPengurusModal(id = '') {
+      if (!isAdmin()) return;
+      const p = id ? (db.pengurus.find(x => x.id === id) || {}) : {};
+      const defaultRt = p.id ? (p.rt || '') : (db.settings.rt || '003');
+      const defaultRw = p.id ? (p.rw || '') : (db.settings.rw || '005');
+
+      openModal(p.id ? 'Edit Akun Pengurus RT' : 'Tambah Akun Pengurus RT', `
+        <form onsubmit="submitPengurus(event)" class="space-y-3 text-sm">
+          <input type="hidden" name="id" value="${esc(p.id || '')}">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label>Nama Lengkap</label><input name="nama" value="${esc(p.nama || '')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>Jabatan</label><input name="jabatan" value="${esc(p.jabatan || 'Pengurus RT')}" placeholder="Contoh: Ketua RT, Bendahara" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label>Username Login</label><input name="username" value="${esc(p.username || '')}" placeholder="Tanpa spasi, cth: sekretaris03" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div>
+              <label>${p.id ? 'PIN Baru (Opsional)' : 'PIN Awal'}</label>
+              <input type="text" name="pin" value="${p.id ? '' : '123456'}" ${p.id ? 'placeholder="Kosongkan jika tetap"' : 'required'} minlength="4" class="w-full border rounded-lg px-3 py-2 mt-1">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label>Nomor RT</label><input name="rt" value="${esc(defaultRt)}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>Nomor RW</label><input name="rw" value="${esc(defaultRw)}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label>No. HP</label><input name="noHp" value="${esc(p.noHp || '')}" class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div>
+              <label>Status Akun</label>
+              <select name="status" class="w-full border rounded-lg px-3 py-2 mt-1">
+                <option value="Aktif" ${p.status !== 'Nonaktif' ? 'selected' : ''}>Aktif</option>
+                <option value="Nonaktif" ${p.status === 'Nonaktif' ? 'selected' : ''}>Nonaktif</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-indigo-700 hover:bg-indigo-800 text-white py-2.5 rounded-lg font-semibold mt-2">Simpan Akun Pengurus RT</button>
+        </form>`);
+    }
+
+    async function submitPengurus(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const obj = Object.fromEntries(new FormData(e.target).entries());
+      obj.username = obj.username.trim().toLowerCase().replace(/\s+/g, '');
+      obj.role = 'Pengurus';
+      if (!obj.username) return alert('Username tidak valid.');
+
+      closeModal();
+      showLoading(true, 'Menyimpan akun Pengurus RT...');
+      try {
+        await apiSaveItem('Pengurus', obj);
+        await refreshAllData();
+      } catch (err) {
+        showLoading(false);
+        alert('Gagal menyimpan pengurus: ' + err.message);
+      }
+    }
+
+    async function resetPengurusPin(id, nama) {
+      if (!isAdmin()) return;
+      if (!confirm(`Reset PIN akun Pengurus RT "${nama}" menjadi default (123456)?`)) return;
+      showLoading(true, 'Mereset PIN...');
+      try {
+        const { error } = await sb.from('pengurus').update({ pin: '123456' }).eq('id', id).eq('role', 'Pengurus');
+        if (error) throw new Error(error.message);
+        showLoading(false);
+        showToast(`PIN ${nama} berhasil direset menjadi 123456`);
+      } catch (err) {
+        showLoading(false);
+        alert(err.message);
+      }
+    }
+
+    async function removePengurus(id, nama) {
+      if (!isAdmin()) return;
+      if (!confirm(`Hapus akun Pengurus RT "${nama}" secara permanen?`)) return;
+      showLoading(true, 'Menghapus akun Pengurus RT...');
+      try {
+        const { error } = await sb.from('pengurus').delete().eq('id', id).eq('role', 'Pengurus');
+        if (error) throw new Error(error.message);
+        await refreshAllData();
+      } catch (err) {
+        showLoading(false);
+        alert(err.message);
+      }
+    }
+
+    async function handleChangeAdminPin(e) {
+      e.preventDefault();
+      if (!isAdmin()) return;
+      const lama = document.getElementById('adminPinLama').value.trim();
+      const baru = document.getElementById('adminPinBaru').value.trim();
+      const konf = document.getElementById('adminPinKonf').value.trim();
+
+      if (lama !== String(session.pin)) return alert('PIN Lama tidak sesuai!');
+      if (baru.length < 4) return alert('PIN Baru minimal 4 karakter.');
+      if (baru !== konf) return alert('Konfirmasi PIN Baru tidak cocok!');
+
+      showLoading(true, 'Menyimpan PIN Admin...');
+      try {
+        const { error } = await sb.from('pengurus').update({ pin: baru }).eq('id', session.user.id);
+        if (error) throw new Error(error.message);
+        session.pin = baru;
+        sessionStorage.setItem('rtrw_session', JSON.stringify(session));
+        e.target.reset();
+        document.getElementById('adminPinUser').value = `${session.user.username} (${session.user.nama})`;
+        showToast('PIN Admin berhasil diperbarui!');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // =========================================================
+    // UBAH PIN WARGA SENDIRI
+    // =========================================================
+    async function handleChangeWargaPin(e) {
+      e.preventDefault();
+      if (!isWarga()) return;
+      const lama = document.getElementById('wargaPinLama').value.trim();
+      const baru = document.getElementById('wargaPinBaru').value.trim();
+      const konf = document.getElementById('wargaPinKonf').value.trim();
+
+      if (baru.length < 4) return alert('PIN Baru minimal 4 karakter.');
+      if (baru !== konf) return alert('Konfirmasi PIN Baru tidak cocok!');
+
+      showLoading(true, 'Memverifikasi & mengubah PIN...');
+      try {
+        const { data, error: errCheck } = await sb.from('warga').select('id, pin').eq('id', session.warga.id).maybeSingle();
+        if (errCheck) throw new Error(errCheck.message);
+        const currentPin = String((data && data.pin) || '123456').trim();
+        if (lama !== currentPin) {
+          showLoading(false);
+          return alert('PIN Lama yang Anda masukkan salah!');
+        }
+
+        const { error } = await sb.from('warga').update({ pin: baru }).eq('id', session.warga.id);
+        if (error) throw new Error(error.message);
+
+        session.pin = baru;
+        sessionStorage.setItem('rtrw_session', JSON.stringify(session));
+        e.target.reset();
+        document.getElementById('wargaPinInfo').value = `${session.warga.nama} — NIK: ${session.warga.nik}`;
+        showToast('PIN login Anda berhasil diubah!');
+      } catch (err) {
+        alert('Gagal mengubah PIN: ' + err.message);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // =========================================================
+    // DASHBOARD & OPERASIONAL (PENGURUS RT & WARGA)
+    // =========================================================
     function getMyHouseholdIds() {
       if (!isWarga()) return [];
       const sameKk = db.warga.filter(w => w.noKk && w.noKk === session.warga.noKk).map(w => w.id);
@@ -866,7 +1373,7 @@
 
       if (isPengurus()) {
         document.getElementById('statSurat').textContent = db.surat.filter(s => s.status === 'Pending').length;
-      } else {
+      } else if (isWarga()) {
         const w = session.warga;
         const s = db.settings || {};
         const rtWarga = w.rt || s.rt || '-';
@@ -921,7 +1428,7 @@
       });
     }
 
-    // --- WARGA (PENGURUS ONLY) ---
+    // --- WARGA (KHUSUS PENGURUS RT) ---
     function renderWargaFilters() {
       const rtSelect = document.getElementById('filterRt');
       const rwSelect = document.getElementById('filterRw');
@@ -965,6 +1472,7 @@
           <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${w.statusHunian==='Tetap'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(w.statusHunian)}</span></td>
           <td class="p-3 text-right space-x-2">
             <button onclick="openWargaModal('${esc(w.id)}')" class="text-blue-600 hover:underline text-xs">Edit</button>
+            <button onclick="resetWargaPin('${esc(w.id)}','${esc(w.nama)}')" class="text-amber-600 hover:underline text-xs">Reset PIN</button>
             <button onclick="removeRecord('Warga','${esc(w.id)}')" class="text-rose-600 hover:underline text-xs">Hapus</button>
           </td>
         </tr>`).join('') : '<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data warga.</td></tr>';
@@ -973,8 +1481,8 @@
     function openWargaModal(id = '') {
       if (!isPengurus()) return;
       const w = id ? (db.warga.find(x => x.id === id) || {}) : {};
-      const defaultRt = w.id ? (w.rt || '') : (db.settings.rt || '003');
-      const defaultRw = w.id ? (w.rw || '') : (db.settings.rw || '005');
+      const defaultRt = w.id ? (w.rt || '') : (session.user.rt || db.settings.rt || '003');
+      const defaultRw = w.id ? (w.rw || '') : (session.user.rw || db.settings.rw || '005');
 
       openModal(w.id ? 'Edit Data Warga' : 'Tambah Data Warga', `
         <form onsubmit="submitItem(event, 'Warga')" class="space-y-3 text-sm">
@@ -992,13 +1500,34 @@
             <div><label>Nomor RW</label><input name="rw" value="${esc(defaultRw)}" placeholder="Contoh: 005" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
           </div>
           <div><label>Alamat</label><input name="alamat" value="${esc(w.alamat||'')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
-          <div class="grid grid-cols-3 gap-3">
+          <div class="grid grid-cols-2 gap-3">
             <div><label>No. HP</label><input name="noHp" value="${esc(w.noHp||'')}" class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div>
+              <label>${w.id ? 'Reset PIN Warga (Opsional)' : 'PIN Login Awal'}</label>
+              <input name="pin" value="${w.id ? '' : '123456'}" ${w.id ? 'placeholder="Kosongkan jika tidak diubah"' : 'required'} minlength="4" class="w-full border rounded-lg px-3 py-2 mt-1">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
             <div><label>Hunian</label><select name="statusHunian" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${w.statusHunian==='Tetap'?'selected':''}>Tetap</option><option ${w.statusHunian==='Kontrak'?'selected':''}>Kontrak</option><option ${w.statusHunian==='Kos'?'selected':''}>Kos</option></select></div>
             <div><label>Hubungan</label><select name="statusKeluarga" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${w.statusKeluarga==='Kepala Keluarga'?'selected':''}>Kepala Keluarga</option><option ${w.statusKeluarga==='Istri'?'selected':''}>Istri</option><option ${w.statusKeluarga==='Anak'?'selected':''}>Anak</option><option ${w.statusKeluarga==='Lainnya'?'selected':''}>Lainnya</option></select></div>
           </div>
           <button type="submit" class="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold mt-2">Simpan Data</button>
         </form>`);
+    }
+
+    async function resetWargaPin(id, nama) {
+      if (!isPengurus()) return;
+      if (!confirm(`Reset PIN login warga "${nama}" menjadi default (123456)?`)) return;
+      showLoading(true, 'Mereset PIN warga...');
+      try {
+        const { error } = await sb.from('warga').update({ pin: '123456' }).eq('id', id);
+        if (error) throw new Error(error.message);
+        showToast(`PIN ${nama} berhasil direset menjadi 123456`);
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        showLoading(false);
+      }
     }
 
     // --- KEUANGAN & IURAN ---
@@ -1061,15 +1590,15 @@
 
     function renderKas() {
       const list = [...db.kas].reverse();
-      const admin = isPengurus();
+      const pengurus = isPengurus();
       document.getElementById('tableKas').innerHTML = list.length ? list.map(k => `
         <tr class="hover:bg-slate-50">
           <td class="p-3">${esc(k.tanggal)}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${k.jenis==='Pemasukan'?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}">${esc(k.jenis)}</span> <span class="text-xs text-slate-500 ml-1">${esc(k.kategori)}</span></td>
           <td class="p-3">${esc(k.keterangan)}</td>
           <td class="p-3 text-right font-semibold ${k.jenis==='Pemasukan'?'text-emerald-600':'text-rose-600'}">${k.jenis==='Pemasukan'?'+':'-'} ${fmtRp(k.nominal)}</td>
-          ${admin ? `<td class="p-3 text-right"><button onclick="removeRecord('Kas','${esc(k.id)}')" class="text-rose-600 hover:underline text-xs">Hapus</button></td>` : ''}
-        </tr>`).join('') : `<tr><td colspan="${admin ? 5 : 4}" class="p-6 text-center text-slate-400">Belum ada transaksi kas.</td></tr>`;
+          ${pengurus ? `<td class="p-3 text-right"><button onclick="removeRecord('Kas','${esc(k.id)}')" class="text-rose-600 hover:underline text-xs">Hapus</button></td>` : ''}
+        </tr>`).join('') : `<tr><td colspan="${pengurus ? 5 : 4}" class="p-6 text-center text-slate-400">Belum ada transaksi kas.</td></tr>`;
     }
 
     function openKasModal() {
@@ -1089,15 +1618,15 @@
 
     // --- SURAT ---
     function renderSurat() {
-      const admin = isPengurus();
+      const pengurus = isPengurus();
       let list = [...db.surat].reverse();
-      if (!admin) {
+      if (!pengurus) {
         list = list.filter(s => s.nik === session.warga.nik);
       }
 
       document.getElementById('tableSurat').innerHTML = list.length ? list.map(s => {
         let actions = '';
-        if (admin) {
+        if (pengurus) {
           actions = `
             <button onclick="cetakSurat('${esc(s.id)}')" class="text-indigo-600 hover:underline text-xs font-semibold"><i class="fa-solid fa-print"></i> Cetak</button>
             <button onclick="openSuratModal('${esc(s.id)}')" class="text-blue-600 hover:underline text-xs">Edit</button>
@@ -1118,28 +1647,29 @@
     }
 
     function openSuratModal(id = '') {
-      const admin = isPengurus();
-      const s = (admin && id) ? (db.surat.find(x => x.id === id) || {}) : {};
-      const rtNo = (!admin && session.warga.rt) ? session.warga.rt : (db.settings.rt || '003');
-      const rwNo = (!admin && session.warga.rw) ? session.warga.rw : (db.settings.rw || '005');
+      if (isAdmin()) return;
+      const pengurus = isPengurus();
+      const s = (pengurus && id) ? (db.surat.find(x => x.id === id) || {}) : {};
+      const rtNo = (!pengurus && session.warga.rt) ? session.warga.rt : (db.settings.rt || '003');
+      const rwNo = (!pengurus && session.warga.rw) ? session.warga.rw : (db.settings.rw || '005');
       const nextNo = s.nomorSurat || `${String(db.surat.length + 1).padStart(3,'0')}/RT${rtNo}-RW${rwNo}/${new Date().getFullYear()}`;
-      const defaultNama = admin ? (s.namaWarga || '') : session.warga.nama;
-      const defaultNik = admin ? (s.nik || '') : session.warga.nik;
+      const defaultNama = pengurus ? (s.namaWarga || '') : session.warga.nama;
+      const defaultNik = pengurus ? (s.nik || '') : session.warga.nik;
 
       openModal(s.id ? 'Edit Surat Pengantar' : 'Ajukan Surat Pengantar', `
         <form onsubmit="submitItem(event, 'Surat')" class="space-y-3 text-sm">
           <input type="hidden" name="id" value="${esc(s.id||'')}">
           <div class="grid grid-cols-2 gap-3">
-            <div><label>Nomor Surat</label><input name="nomorSurat" value="${esc(nextNo)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
+            <div><label>Nomor Surat</label><input name="nomorSurat" value="${esc(nextNo)}" ${pengurus ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${pengurus ? '' : 'bg-slate-100'}"></div>
             <div><label>Tanggal</label><input type="date" name="tanggal" value="${esc(s.tanggal||todayStr())}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label>Nama Pemohon</label><input name="namaWarga" value="${esc(defaultNama)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
-            <div><label>NIK</label><input name="nik" value="${esc(defaultNik)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
+            <div><label>Nama Pemohon</label><input name="namaWarga" value="${esc(defaultNama)}" ${pengurus ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${pengurus ? '' : 'bg-slate-100'}"></div>
+            <div><label>NIK</label><input name="nik" value="${esc(defaultNik)}" ${pengurus ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${pengurus ? '' : 'bg-slate-100'}"></div>
           </div>
           <div><label>Jenis Surat</label><input name="jenisSurat" value="${esc(s.jenisSurat||'Surat Pengantar KTP/KK')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
           <div><label>Keperluan</label><textarea name="keperluan" rows="2" required class="w-full border rounded-lg px-3 py-2 mt-1">${esc(s.keperluan||'')}</textarea></div>
-          ${admin
+          ${pengurus
             ? `<div><label>Status</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${s.status==='Pending'?'selected':''}>Pending</option><option ${s.status==='Selesai'?'selected':''}>Selesai</option></select></div>`
             : `<input type="hidden" name="status" value="Pending">`
           }
@@ -1191,7 +1721,7 @@
 
     // --- PENGUMUMAN & RONDA ---
     function renderInfo() {
-      const admin = isPengurus();
+      const pengurus = isPengurus();
       document.getElementById('listPengumuman').innerHTML = db.pengumuman.length ? [...db.pengumuman].reverse().map(p => `
         <div class="p-3 border rounded-lg flex justify-between gap-2">
           <div>
@@ -1200,7 +1730,7 @@
             <h4 class="font-bold mt-1">${esc(p.judul)}</h4>
             <p class="text-slate-600 text-xs mt-1">${esc(p.isi)}</p>
           </div>
-          ${admin ? `<button onclick="removeRecord('Pengumuman','${esc(p.id)}')" class="text-rose-500 text-xs self-start">Hapus</button>` : ''}
+          ${pengurus ? `<button onclick="removeRecord('Pengumuman','${esc(p.id)}')" class="text-rose-500 text-xs self-start">Hapus</button>` : ''}
         </div>`).join('') : '<p class="text-slate-400">Belum ada pengumuman.</p>';
 
       document.getElementById('listRonda').innerHTML = db.ronda.length ? db.ronda.map(r => `
@@ -1210,7 +1740,7 @@
             <p class="text-xs text-slate-700 mt-1">Petugas: ${esc(r.petugas)}</p>
             <p class="text-xs text-slate-400">${esc(r.catatan)}</p>
           </div>
-          ${admin ? `<button onclick="removeRecord('Ronda','${esc(r.id)}')" class="text-rose-500 text-xs self-start">Hapus</button>` : ''}
+          ${pengurus ? `<button onclick="removeRecord('Ronda','${esc(r.id)}')" class="text-rose-500 text-xs self-start">Hapus</button>` : ''}
         </div>`).join('') : '<p class="text-slate-400">Belum ada jadwal ronda.</p>';
     }
 
@@ -1242,9 +1772,9 @@
 
     // --- PENGADUAN ---
     function renderPengaduan() {
-      const admin = isPengurus();
+      const pengurus = isPengurus();
       let list = [...db.pengaduan].reverse();
-      if (!admin) {
+      if (!pengurus) {
         list = list.filter(a => a.pelapor === session.warga.nama);
       }
 
@@ -1256,7 +1786,7 @@
           </div>
           <p class="text-xs text-blue-700 font-semibold">${esc(a.kategori)}</p>
           <p class="text-slate-600">${esc(a.isi)}</p>
-          ${admin ? `
+          ${pengurus ? `
             <div class="flex justify-end gap-2 pt-2 border-t text-xs">
               <button onclick="openPengaduanModal('${esc(a.id)}')" class="text-blue-600 hover:underline">Ubah Status</button>
               <button onclick="removeRecord('Pengaduan','${esc(a.id)}')" class="text-rose-600 hover:underline">Hapus</button>
@@ -1265,9 +1795,10 @@
     }
 
     function openPengaduanModal(id = '') {
-      const admin = isPengurus();
-      const a = (admin && id) ? (db.pengaduan.find(x => x.id === id) || {}) : {};
-      const defaultPelapor = admin ? (a.pelapor || '') : session.warga.nama;
+      if (isAdmin()) return;
+      const pengurus = isPengurus();
+      const a = (pengurus && id) ? (db.pengaduan.find(x => x.id === id) || {}) : {};
+      const defaultPelapor = pengurus ? (a.pelapor || '') : session.warga.nama;
 
       openModal(a.id ? 'Update Pengaduan' : 'Kirim Pengaduan Warga', `
         <form onsubmit="submitItem(event, 'Pengaduan')" class="space-y-3 text-sm">
@@ -1276,9 +1807,9 @@
             <div><label>Tanggal</label><input type="date" name="tanggal" value="${esc(a.tanggal||todayStr())}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
             <div><label>Kategori</label><select name="kategori" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${a.kategori==='Fasilitas'?'selected':''}>Fasilitas</option><option ${a.kategori==='Keamanan'?'selected':''}>Keamanan</option><option ${a.kategori==='Kebersihan'?'selected':''}>Kebersihan</option><option ${a.kategori==='Sosial'?'selected':''}>Sosial</option></select></div>
           </div>
-          <div><label>Nama Pelapor</label><input name="pelapor" value="${esc(defaultPelapor)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
+          <div><label>Nama Pelapor</label><input name="pelapor" value="${esc(defaultPelapor)}" ${pengurus ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${pengurus ? '' : 'bg-slate-100'}"></div>
           <div><label>Isi Laporan</label><textarea name="isi" rows="3" required class="w-full border rounded-lg px-3 py-2 mt-1">${esc(a.isi||'')}</textarea></div>
-          ${admin
+          ${pengurus
             ? `<div><label>Status</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${a.status==='Baru'?'selected':''}>Baru</option><option ${a.status==='Diproses'?'selected':''}>Diproses</option><option ${a.status==='Selesai'?'selected':''}>Selesai</option></select></div>`
             : `<input type="hidden" name="status" value="Baru">`
           }
@@ -1301,6 +1832,7 @@
 
     async function submitItem(e, tableName) {
       e.preventDefault();
+      if (isAdmin()) return;
       const obj = Object.fromEntries(new FormData(e.target).entries());
       closeModal();
       showLoading(true, 'Menyimpan ke Supabase...');
