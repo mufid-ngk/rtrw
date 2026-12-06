@@ -1,5 +1,5 @@
-const CACHE_NAME = "si-rtrw-pwa-v1";
-const ASSETS_TO_CACHE = [
+const CACHE_NAME = "si-rtrw-supabase-v1";
+const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
@@ -7,15 +7,13 @@ const ASSETS_TO_CACHE = [
   "./icon-512.png"
 ];
 
-// Install: simpan kerangka aplikasi
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
   );
   self.skipWaiting();
 });
 
-// Activate: bersihkan cache lama jika ada update versi
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -25,12 +23,24 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Fetch: utamakan jaringan agar data GAS selalu terbaru, gunakan cache untuk shell
 self.addEventListener("fetch", (event) => {
-  if (event.request.url.includes("script.google.com")) {
-    return; // Jangan cache respon langsung dari Google Apps Script
+  const url = event.request.url;
+
+  // Jangan pernah cache API Supabase atau method selain GET
+  if (event.request.method !== "GET" || url.includes("supabase.co")) {
+    return;
   }
+
+  // Strategi Network-First: ambil versi terbaru jika online, fallback ke cache jika offline
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && res.type === "basic") {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
