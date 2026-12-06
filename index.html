@@ -30,10 +30,10 @@
 
   <!-- BANNER OFFLINE -->
   <div id="offlineBanner" class="fixed top-0 left-0 right-0 z-[60] hidden bg-rose-600 text-white text-center py-2 px-4 text-xs font-semibold shadow-md">
-    <i class="fa-solid fa-wifi mr-1"></i> Koneksi internet terputus. Perubahan data membutuhkan akses internet ke Supabase.
+    <i class="fa-solid fa-wifi mr-1"></i> Koneksi internet terputus. Aplikasi membutuhkan internet untuk terhubung ke Supabase.
   </div>
 
-  <!-- TOMBOL INSTALL PWA MENGAMBANG -->
+  <!-- TOMBOL INSTALL PWA -->
   <button id="installBtn" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-3 rounded-full shadow-xl transition active:scale-95">
     <i class="fa-solid fa-download"></i> Install Aplikasi
   </button>
@@ -49,25 +49,50 @@
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-lg shadow-lg text-sm"></div>
 
-  <!-- LOGIN SCREEN -->
+  <!-- LOGIN SCREEN (DUAL ROLE: WARGA & PENGURUS) -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-7 text-center">
       <div class="w-16 h-16 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
         <i class="fa-solid fa-house-chimney-user"></i>
       </div>
       <h1 class="text-2xl font-bold text-slate-800">SI-RTRW Online</h1>
-      <p class="text-sm text-slate-500 mt-1 mb-6">Portal Pengurus RT/RW berbasis Supabase</p>
-      <form onsubmit="handleLogin(event)" class="space-y-4">
+      <p class="text-sm text-slate-500 mt-1 mb-5">Pilih peran untuk masuk ke layanan RT/RW</p>
+
+      <!-- Tab Pilihan Role -->
+      <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl mb-5 text-sm font-semibold">
+        <button type="button" id="loginTabWarga" onclick="switchLoginRole('warga')" class="py-2 rounded-lg bg-white text-blue-700 shadow-sm transition">
+          <i class="fa-solid fa-user mr-1"></i> Warga
+        </button>
+        <button type="button" id="loginTabPengurus" onclick="switchLoginRole('pengurus')" class="py-2 rounded-lg text-slate-500 hover:text-slate-700 transition">
+          <i class="fa-solid fa-user-shield mr-1"></i> Pengurus
+        </button>
+      </div>
+
+      <!-- Form Login Warga -->
+      <form id="formLoginWarga" onsubmit="handleWargaLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-left text-xs font-semibold text-slate-600 mb-1">Masukkan PIN Pengurus</label>
+          <label class="block text-left text-xs font-semibold text-slate-600 mb-1">Nomor Induk Kependudukan (NIK)</label>
+          <input type="text" id="nikInput" required placeholder="Masukkan 16 digit NIK terdaftar"
+            class="w-full px-4 py-3 text-center tracking-wider text-base border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition">
+          <i class="fa-solid fa-right-to-bracket mr-2"></i>Masuk sebagai Warga
+        </button>
+        <p class="text-xs text-slate-400">Gunakan NIK yang telah didaftarkan oleh pengurus RT.<br>(Demo: <b>3571011205800001</b>)</p>
+      </form>
+
+      <!-- Form Login Pengurus -->
+      <form id="formLoginPengurus" onsubmit="handlePengurusLogin(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-left text-xs font-semibold text-slate-600 mb-1">PIN Pengurus RT/RW</label>
           <input type="password" id="pinInput" required placeholder="Contoh: 123456"
             class="w-full px-4 py-3 text-center tracking-widest text-lg border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
         <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl transition">
-          <i class="fa-solid fa-right-to-bracket mr-2"></i>Masuk Aplikasi
+          <i class="fa-solid fa-shield-halved mr-2"></i>Masuk sebagai Pengurus
         </button>
+        <p class="text-xs text-slate-400">PIN default awal: <b>123456</b> (ubah di menu Pengaturan)</p>
       </form>
-      <p class="text-xs text-slate-400 mt-5">PIN default awal: <b>123456</b> (ubah di menu Pengaturan)</p>
     </div>
   </div>
 
@@ -97,13 +122,18 @@
             <p id="sidebarWilayah" class="text-xs text-blue-300">RT 003 / RW 005</p>
           </div>
         </div>
+        <!-- Badge Role Aktif -->
+        <div id="roleBadgeBox" class="mt-3 px-3 py-2 rounded-lg bg-blue-900/70 text-xs flex items-center justify-between">
+          <span id="roleUserName" class="font-semibold truncate text-white">Pengurus</span>
+          <span id="roleTag" class="px-2 py-0.5 rounded bg-blue-600 text-[10px] font-bold uppercase">Admin</span>
+        </div>
       </div>
 
       <nav class="flex-1 p-3 space-y-1 overflow-y-auto text-sm">
         <button onclick="showPage('dashboard')" id="nav-dashboard" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-chart-pie w-5"></i> Dashboard
         </button>
-        <button onclick="showPage('warga')" id="nav-warga" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
+        <button onclick="showPage('warga')" id="nav-warga" class="pengurus-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-users w-5"></i> Data Warga & KK
         </button>
         <button onclick="showPage('keuangan')" id="nav-keuangan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
@@ -118,7 +148,7 @@
         <button onclick="showPage('pengaduan')" id="nav-pengaduan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-comments w-5"></i> Pengaduan Warga
         </button>
-        <button onclick="showPage('pengaturan')" id="nav-pengaturan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
+        <button onclick="showPage('pengaturan')" id="nav-pengaturan" class="pengurus-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-gear w-5"></i> Pengaturan RT/RW
         </button>
       </nav>
@@ -127,7 +157,7 @@
         <button onclick="refreshAllData()" class="w-full py-2 px-3 bg-blue-900 hover:bg-blue-800 rounded-lg flex items-center justify-center gap-2 text-blue-100">
           <i class="fa-solid fa-rotate"></i> Sinkronkan Data
         </button>
-        <button onclick="handleLoadDemo()" class="w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-600 rounded-lg flex items-center justify-center gap-2 text-white">
+        <button onclick="handleLoadDemo()" class="pengurus-only w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-600 rounded-lg flex items-center justify-center gap-2 text-white">
           <i class="fa-solid fa-database"></i> Muat Data Demo
         </button>
         <button onclick="handleLogout()" class="w-full py-2 px-3 bg-rose-700/80 hover:bg-rose-700 rounded-lg flex items-center justify-center gap-2 text-white">
@@ -142,16 +172,34 @@
       <section id="page-dashboard" class="page-section space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 class="text-2xl font-bold text-slate-800">Dashboard Pengurus</h1>
+            <h1 id="dashTitle" class="text-2xl font-bold text-slate-800">Dashboard</h1>
             <p id="dashSubtitle" class="text-sm text-slate-500">Ringkasan data wilayah RT/RW</p>
           </div>
           <div class="flex gap-2">
-            <button onclick="showPage('warga'); openWargaModal();" class="bg-blue-700 hover:bg-blue-800 text-white text-sm px-3.5 py-2 rounded-lg">
+            <button onclick="showPage('warga'); openWargaModal();" class="pengurus-only bg-blue-700 hover:bg-blue-800 text-white text-sm px-3.5 py-2 rounded-lg">
               <i class="fa-solid fa-user-plus mr-1"></i> Tambah Warga
             </button>
             <button onclick="showPage('surat'); openSuratModal();" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm px-3.5 py-2 rounded-lg">
-              <i class="fa-solid fa-file-circle-plus mr-1"></i> Buat Surat
+              <i class="fa-solid fa-file-circle-plus mr-1"></i> Ajukan Surat
             </button>
+            <button onclick="showPage('pengaduan'); openPengaduanModal();" class="warga-only hidden bg-amber-600 hover:bg-amber-700 text-white text-sm px-3.5 py-2 rounded-lg">
+              <i class="fa-solid fa-bullhorn mr-1"></i> Lapor Pengaduan
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Profil Singkat Khusus Warga -->
+        <div id="wargaProfileCard" class="warga-only hidden bg-gradient-to-r from-blue-800 to-indigo-800 text-white p-5 rounded-2xl shadow-md">
+          <div class="flex flex-wrap justify-between items-center gap-4">
+            <div>
+              <p class="text-xs text-blue-200 uppercase font-semibold">Kartu Identitas Warga Terdaftar</p>
+              <h2 id="wpNama" class="text-xl font-bold mt-1">-</h2>
+              <p id="wpDetail" class="text-xs text-blue-100 mt-1">-</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs text-blue-200">Status Iuran Bulan Ini</p>
+              <span id="wpIuranBadge" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-white/20">-</span>
+            </div>
           </div>
         </div>
 
@@ -169,14 +217,14 @@
             <h3 id="statSaldo" class="text-xl md:text-2xl font-bold text-emerald-600 mt-1">Rp 0</h3>
           </div>
           <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
-            <p class="text-xs text-slate-500 font-medium">Surat Pending</p>
+            <p id="statSuratLabel" class="text-xs text-slate-500 font-medium">Surat Pending</p>
             <h3 id="statSurat" class="text-2xl font-bold text-amber-600 mt-1">0</h3>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-            <h3 class="font-bold text-slate-700 mb-3">Grafik Arus Kas (6 Bulan Terakhir)</h3>
+            <h3 class="font-bold text-slate-700 mb-3">Grafik Arus Kas RT (6 Bulan Terakhir)</h3>
             <canvas id="kasChart" height="120"></canvas>
           </div>
           <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
@@ -186,7 +234,7 @@
         </div>
       </section>
 
-      <!-- PAGE: WARGA -->
+      <!-- PAGE: WARGA (KHUSUS PENGURUS) -->
       <section id="page-warga" class="page-section hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h1 class="text-2xl font-bold">Data Warga & KK</h1>
@@ -233,7 +281,7 @@
           <h1 class="text-2xl font-bold">Keuangan & Iuran Kas</h1>
           <div class="flex gap-2">
             <button onclick="switchKeuTab('iuran')" id="tab-iuran" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-700 text-white">Iuran Bulanan</button>
-            <button onclick="switchKeuTab('kas')" id="tab-kas" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white border text-slate-700">Buku Kas</button>
+            <button onclick="switchKeuTab('kas')" id="tab-kas" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white border text-slate-700">Buku Kas RT</button>
           </div>
         </div>
 
@@ -243,7 +291,7 @@
               <label class="text-sm font-medium">Pilih Bulan:</label>
               <input type="month" id="iuranBulan" onchange="renderIuran()" class="px-3 py-1.5 border rounded-lg text-sm">
             </div>
-            <p class="text-xs text-slate-500">Menandai lunas akan otomatis mencatat pemasukan di Buku Kas.</p>
+            <p id="iuranHint" class="text-xs text-slate-500">Menandai lunas akan otomatis mencatat pemasukan di Buku Kas.</p>
           </div>
           <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
             <table class="w-full text-sm text-left">
@@ -252,7 +300,7 @@
                   <th class="p-3">Kepala Keluarga / Warga</th>
                   <th class="p-3">Alamat</th>
                   <th class="p-3">Status</th>
-                  <th class="p-3 text-right">Aksi</th>
+                  <th class="p-3 text-right">Keterangan / Aksi</th>
                 </tr>
               </thead>
               <tbody id="tableIuran" class="divide-y"></tbody>
@@ -261,7 +309,7 @@
         </div>
 
         <div id="keu-kas" class="hidden space-y-4">
-          <div class="flex justify-end gap-2">
+          <div class="pengurus-only flex justify-end gap-2">
             <button onclick="exportCSV('kas')" class="bg-slate-700 text-white text-sm px-3 py-2 rounded-lg"><i class="fa-solid fa-file-csv mr-1"></i> Ekspor CSV</button>
             <button onclick="openKasModal()" class="bg-emerald-600 text-white text-sm px-3.5 py-2 rounded-lg"><i class="fa-solid fa-plus mr-1"></i> Catat Transaksi</button>
           </div>
@@ -273,7 +321,7 @@
                   <th class="p-3">Jenis & Kategori</th>
                   <th class="p-3">Keterangan</th>
                   <th class="p-3 text-right">Nominal</th>
-                  <th class="p-3 text-right">Aksi</th>
+                  <th class="pengurus-only p-3 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody id="tableKas" class="divide-y"></tbody>
@@ -285,7 +333,10 @@
       <!-- PAGE: SURAT -->
       <section id="page-surat" class="page-section hidden space-y-4">
         <div class="flex items-center justify-between">
-          <h1 class="text-2xl font-bold">Layanan Surat Pengantar</h1>
+          <div>
+            <h1 class="text-2xl font-bold">Layanan Surat Pengantar</h1>
+            <p id="suratSub" class="text-xs text-slate-500">Pengajuan & pencetakan surat pengantar RT/RW</p>
+          </div>
           <button onclick="openSuratModal()" class="bg-blue-700 text-white text-sm px-3.5 py-2 rounded-lg">
             <i class="fa-solid fa-plus mr-1"></i> Ajukan Surat
           </button>
@@ -312,7 +363,7 @@
           <div class="bg-white p-5 rounded-xl shadow-sm border space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-lg font-bold">Pengumuman Warga</h2>
-              <button onclick="openPengumumanModal()" class="bg-blue-700 text-white text-xs px-3 py-2 rounded-lg"><i class="fa-solid fa-plus mr-1"></i> Buat</button>
+              <button onclick="openPengumumanModal()" class="pengurus-only bg-blue-700 text-white text-xs px-3 py-2 rounded-lg"><i class="fa-solid fa-plus mr-1"></i> Buat</button>
             </div>
             <div id="listPengumuman" class="space-y-3 text-sm"></div>
           </div>
@@ -320,7 +371,7 @@
           <div class="bg-white p-5 rounded-xl shadow-sm border space-y-4">
             <div class="flex items-center justify-between">
               <h2 class="text-lg font-bold">Jadwal Ronda Malam</h2>
-              <button onclick="openRondaModal()" class="bg-indigo-700 text-white text-xs px-3 py-2 rounded-lg"><i class="fa-solid fa-plus mr-1"></i> Tambah</button>
+              <button onclick="openRondaModal()" class="pengurus-only bg-indigo-700 text-white text-xs px-3 py-2 rounded-lg"><i class="fa-solid fa-plus mr-1"></i> Tambah</button>
             </div>
             <div id="listRonda" class="space-y-3 text-sm"></div>
           </div>
@@ -330,15 +381,18 @@
       <!-- PAGE: PENGADUAN -->
       <section id="page-pengaduan" class="page-section hidden space-y-4">
         <div class="flex items-center justify-between">
-          <h1 class="text-2xl font-bold">Pengaduan & Aspirasi Warga</h1>
+          <div>
+            <h1 class="text-2xl font-bold">Pengaduan & Aspirasi Warga</h1>
+            <p id="pengaduanSub" class="text-xs text-slate-500">Sampaikan laporan fasilitas, keamanan, atau kebersihan lingkungan</p>
+          </div>
           <button onclick="openPengaduanModal()" class="bg-blue-700 text-white text-sm px-3.5 py-2 rounded-lg">
-            <i class="fa-solid fa-plus mr-1"></i> Catat Pengaduan
+            <i class="fa-solid fa-plus mr-1"></i> Kirim Pengaduan
           </button>
         </div>
         <div id="listPengaduan" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- PAGE: PENGATURAN -->
+      <!-- PAGE: PENGATURAN (KHUSUS PENGURUS) -->
       <section id="page-pengaturan" class="page-section hidden max-w-2xl space-y-4">
         <h1 class="text-2xl font-bold">Pengaturan RT/RW & Keamanan</h1>
         <form onsubmit="handleSaveSettings(event)" class="bg-white p-6 rounded-xl shadow-sm border space-y-4 text-sm">
@@ -386,33 +440,33 @@
     const SUPABASE_KEY = "sb_publishable_lPAJmJ0Z_n6qDABkuahwJA_orgvVBrT";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let currentPin = sessionStorage.getItem('rtrw_pin') || '';
+    // Sesi Role: { role: 'pengurus', pin } ATAU { role: 'warga', warga: {...} }
+    let session = null;
+    try { session = JSON.parse(sessionStorage.getItem('rtrw_session') || 'null'); } catch { session = null; }
+
     let db = { settings: {}, warga: [], iuran: [], kas: [], surat: [], pengumuman: [], ronda: [], pengaduan: [] };
     let kasChartInstance = null;
     let deferredPrompt = null;
 
+    const isPengurus = () => session && session.role === 'pengurus';
+    const isWarga = () => session && session.role === 'warga';
     const todayStr = () => new Date().toISOString().split('T')[0];
     const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
     const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
     // =========================================================
-    // PWA: SERVICE WORKER, INSTALL PROMPT, & DETEKSI OFFLINE
+    // PWA: SERVICE WORKER, INSTALL PROMPT, & OFFLINE
     // =========================================================
     function initPWA() {
       const offlineBanner = document.getElementById('offlineBanner');
       const installBtn = document.getElementById('installBtn');
-
-      const updateOnlineStatus = () => {
-        offlineBanner.classList.toggle('hidden', navigator.onLine);
-      };
+      const updateOnlineStatus = () => offlineBanner.classList.toggle('hidden', navigator.onLine);
       window.addEventListener('online', updateOnlineStatus);
       window.addEventListener('offline', updateOnlineStatus);
       updateOnlineStatus();
 
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js')
-          .then(() => console.log('PWA Service Worker aktif'))
-          .catch(err => console.warn('SW gagal:', err));
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
@@ -454,15 +508,131 @@
     }
 
     // =========================================================
+    // LOGIN DUAL ROLE
+    // =========================================================
+    function switchLoginRole(role) {
+      const tabW = document.getElementById('loginTabWarga');
+      const tabP = document.getElementById('loginTabPengurus');
+      const formW = document.getElementById('formLoginWarga');
+      const formP = document.getElementById('formLoginPengurus');
+
+      if (role === 'warga') {
+        tabW.className = 'py-2 rounded-lg bg-white text-blue-700 shadow-sm transition';
+        tabP.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-700 transition';
+        formW.classList.remove('hidden');
+        formP.classList.add('hidden');
+      } else {
+        tabP.className = 'py-2 rounded-lg bg-white text-blue-700 shadow-sm transition';
+        tabW.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-700 transition';
+        formP.classList.remove('hidden');
+        formW.classList.add('hidden');
+      }
+    }
+
+    async function handlePengurusLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('pinInput').value.trim();
+      showLoading(true, 'Memeriksa PIN Pengurus...');
+      try {
+        const res = await apiVerifyPin(pin);
+        if (res.ok) {
+          session = { role: 'pengurus', pin };
+          sessionStorage.setItem('rtrw_session', JSON.stringify(session));
+          await enterApp();
+        } else {
+          showLoading(false);
+          alert(res.message);
+        }
+      } catch (err) {
+        showLoading(false);
+        alert('Gagal terhubung ke Supabase: ' + err.message);
+      }
+    }
+
+    async function handleWargaLogin(e) {
+      e.preventDefault();
+      const nik = document.getElementById('nikInput').value.trim();
+      showLoading(true, 'Mencari NIK Warga...');
+      try {
+        const { data, error } = await sb.from('warga').select('*').eq('nik', nik).maybeSingle();
+        if (error) throw new Error(error.message);
+        if (!data) {
+          showLoading(false);
+          alert('NIK tidak ditemukan! Pastikan NIK Anda sudah didaftarkan oleh Pengurus RT.');
+          return;
+        }
+        session = { role: 'warga', warga: data };
+        sessionStorage.setItem('rtrw_session', JSON.stringify(session));
+        await enterApp();
+      } catch (err) {
+        showLoading(false);
+        alert('Gagal memeriksa NIK: ' + err.message);
+      }
+    }
+
+    async function enterApp() {
+      showLoading(true, 'Mengambil data dari Supabase...');
+      try {
+        if (isPengurus()) {
+          const check = await apiVerifyPin(session.pin);
+          if (!check.ok) throw new Error('Sesi PIN sudah tidak valid');
+        }
+        db = await apiGetAllData();
+        // Perbarui data profil warga jika login sebagai warga
+        if (isWarga()) {
+          const fresh = db.warga.find(w => w.nik === session.warga.nik);
+          if (!fresh) throw new Error('Data NIK Anda sudah tidak terdaftar');
+          session.warga = fresh;
+          sessionStorage.setItem('rtrw_session', JSON.stringify(session));
+        }
+
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        applyRoleUI();
+        renderAll();
+      } catch (err) {
+        sessionStorage.removeItem('rtrw_session');
+        session = null;
+        alert(err.message);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function applyRoleUI() {
+      const admin = isPengurus();
+      document.querySelectorAll('.pengurus-only').forEach(el => el.classList.toggle('hidden', !admin));
+      document.querySelectorAll('.warga-only').forEach(el => el.classList.toggle('hidden', admin));
+
+      if (admin) {
+        document.getElementById('roleUserName').textContent = 'Pengurus RT/RW';
+        document.getElementById('roleTag').textContent = 'Pengurus';
+        document.getElementById('roleTag').className = 'px-2 py-0.5 rounded bg-blue-600 text-[10px] font-bold uppercase text-white';
+        document.getElementById('dashTitle').textContent = 'Dashboard Pengurus';
+        document.getElementById('statSuratLabel').textContent = 'Surat Pending (Semua)';
+        document.getElementById('iuranHint').textContent = 'Menandai lunas akan otomatis mencatat pemasukan di Buku Kas.';
+        document.getElementById('suratSub').textContent = 'Kelola pengajuan, ubah status, dan cetak surat pengantar warga';
+        document.getElementById('pengaduanSub').textContent = 'Kelola dan tindak lanjuti seluruh laporan warga';
+      } else {
+        document.getElementById('roleUserName').textContent = session.warga.nama;
+        document.getElementById('roleTag').textContent = 'Warga';
+        document.getElementById('roleTag').className = 'px-2 py-0.5 rounded bg-emerald-600 text-[10px] font-bold uppercase text-white';
+        document.getElementById('dashTitle').textContent = `Halo, ${session.warga.nama}`;
+        document.getElementById('statSuratLabel').textContent = 'Surat Saya (Pending)';
+        document.getElementById('iuranHint').textContent = 'Menampilkan status iuran bulanan keluarga Anda (hubungi Bendahara untuk pembayaran).';
+        document.getElementById('suratSub').textContent = 'Ajukan surat pengantar dan cetak setelah disetujui (Selesai) oleh Pengurus';
+        document.getElementById('pengaduanSub').textContent = 'Kirim pengaduan dan pantau status tindak lanjutnya';
+      }
+    }
+
+    // =========================================================
     // LAPISAN DATABASE SUPABASE
     // =========================================================
     async function apiVerifyPin(pin) {
       const { data, error } = await sb.from('pengaturan').select('value').eq('key', 'pin').maybeSingle();
       if (error) throw new Error(error.message);
       const validPin = data ? String(data.value).trim() : '123456';
-      if (String(pin).trim() !== validPin) {
-        return { ok: false, message: 'PIN Pengurus salah!' };
-      }
+      if (String(pin).trim() !== validPin) return { ok: false, message: 'PIN Pengurus salah!' };
       return { ok: true };
     }
 
@@ -483,9 +653,7 @@
       }
 
       const settings = {};
-      (pengaturan.data || []).forEach(r => {
-        if (r.key !== 'pin') settings[r.key] = r.value;
-      });
+      (pengaturan.data || []).forEach(r => { if (r.key !== 'pin') settings[r.key] = r.value; });
 
       return {
         settings,
@@ -501,12 +669,8 @@
 
     async function apiSaveItem(tableName, item) {
       const table = tableName.toLowerCase();
-      if (!item.id) {
-        item.id = tableName.substring(0, 3).toUpperCase() + '-' + Date.now();
-      }
-      if (table === 'kas' || table === 'iuran') {
-        item.nominal = Number(item.nominal) || 0;
-      }
+      if (!item.id) item.id = tableName.substring(0, 3).toUpperCase() + '-' + Date.now();
+      if (table === 'kas' || table === 'iuran') item.nominal = Number(item.nominal) || 0;
       const { error } = await sb.from(table).upsert(item, { onConflict: 'id' });
       if (error) throw new Error(error.message);
     }
@@ -537,7 +701,6 @@
       const rows = Object.entries(payload)
         .filter(([k, v]) => !(k === 'pin' && (!v || String(v).trim() === '')))
         .map(([key, value]) => ({ key, value: String(value) }));
-
       const { error } = await sb.from('pengaturan').upsert(rows, { onConflict: 'key' });
       if (error) throw new Error(error.message);
       return { newPin: payload.pin ? String(payload.pin).trim() : '' };
@@ -546,7 +709,6 @@
     async function apiLoadDemoData() {
       const today = todayStr();
       const thisMonth = today.substring(0, 7);
-
       const ops = [
         sb.from('warga').upsert([
           { id: 'WRG-1', nik: '3571011205800001', noKk: '3571010101080001', nama: 'Budi Santoso', jk: 'L', alamat: 'Jl. Melati No. 12', noHp: '081234567801', statusHunian: 'Tetap', statusKeluarga: 'Kepala Keluarga' },
@@ -578,64 +740,21 @@
           { id: 'ADU-1', tanggal: today, pelapor: 'Slamet Raharjo', kategori: 'Fasilitas', isi: 'Lampu penerangan jalan di ujung Jl. Melati mati sejak 2 hari lalu.', status: 'Diproses' }
         ], { onConflict: 'id', ignoreDuplicates: true })
       ];
-
       const results = await Promise.all(ops);
-      for (const r of results) {
-        if (r.error) throw new Error(r.error.message);
-      }
+      for (const r of results) { if (r.error) throw new Error(r.error.message); }
     }
 
     // =========================================================
-    // INISIALISASI & LOGIN
+    // INISIALISASI & NAVIGASI
     // =========================================================
     window.onload = () => {
       initPWA();
       document.getElementById('iuranBulan').value = todayStr().substring(0, 7);
-      if (currentPin) {
-        initAppWithPin(currentPin);
-      }
+      if (session) enterApp();
     };
 
-    async function handleLogin(e) {
-      e.preventDefault();
-      const pin = document.getElementById('pinInput').value.trim();
-      showLoading(true, 'Memeriksa PIN di Supabase...');
-      try {
-        const res = await apiVerifyPin(pin);
-        if (res.ok) {
-          currentPin = pin;
-          sessionStorage.setItem('rtrw_pin', pin);
-          await initAppWithPin(pin);
-        } else {
-          showLoading(false);
-          alert(res.message || 'PIN salah!');
-        }
-      } catch (err) {
-        showLoading(false);
-        alert('Gagal terhubung ke Supabase: ' + err.message);
-      }
-    }
-
-    async function initAppWithPin(pin) {
-      showLoading(true, 'Mengambil data dari Supabase...');
-      try {
-        const check = await apiVerifyPin(pin);
-        if (!check.ok) throw new Error('PIN tidak valid');
-        db = await apiGetAllData();
-        document.getElementById('loginScreen').classList.add('hidden');
-        document.getElementById('appShell').classList.remove('hidden');
-        renderAll();
-      } catch (err) {
-        sessionStorage.removeItem('rtrw_pin');
-        currentPin = '';
-        alert('Gagal memuat data: ' + err.message);
-      } finally {
-        showLoading(false);
-      }
-    }
-
     async function refreshAllData() {
-      if (!currentPin) return;
+      if (!session) return;
       showLoading(true, 'Menyinkronkan data...');
       try {
         db = await apiGetAllData();
@@ -649,11 +768,12 @@
     }
 
     function handleLogout() {
-      sessionStorage.removeItem('rtrw_pin');
+      sessionStorage.removeItem('rtrw_session');
       location.reload();
     }
 
     async function handleLoadDemo() {
+      if (!isPengurus()) return;
       if (!confirm('Muat data simulasi contoh ke database Supabase?')) return;
       showLoading(true, 'Mengisi data demo...');
       try {
@@ -670,6 +790,9 @@
     }
 
     function showPage(page) {
+      if (!isPengurus() && (page === 'warga' || page === 'pengaturan')) {
+        return showToast('Menu ini khusus Pengurus RT/RW');
+      }
       document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
       document.getElementById('page-' + page).classList.remove('hidden');
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
@@ -684,23 +807,32 @@
       document.getElementById('mobileTitle').textContent = 'SI-RTRW ' + wilayah;
       document.getElementById('dashSubtitle').textContent = `${wilayah}, Kel. ${s.kelurahan || '-'}, Kec. ${s.kecamatan || '-'}, ${s.kota || '-'}`;
 
-      document.getElementById('setRt').value = s.rt || '';
-      document.getElementById('setRw').value = s.rw || '';
-      document.getElementById('setKelurahan').value = s.kelurahan || '';
-      document.getElementById('setKecamatan').value = s.kecamatan || '';
-      document.getElementById('setKota').value = s.kota || '';
-      document.getElementById('setKetuaRt').value = s.ketuaRt || '';
-      document.getElementById('setKetuaRw').value = s.ketuaRw || '';
-      document.getElementById('setIuran').value = s.iuranDefault || 25000;
-      document.getElementById('setPinBaru').value = '';
+      if (isPengurus()) {
+        document.getElementById('setRt').value = s.rt || '';
+        document.getElementById('setRw').value = s.rw || '';
+        document.getElementById('setKelurahan').value = s.kelurahan || '';
+        document.getElementById('setKecamatan').value = s.kecamatan || '';
+        document.getElementById('setKota').value = s.kota || '';
+        document.getElementById('setKetuaRt').value = s.ketuaRt || '';
+        document.getElementById('setKetuaRw').value = s.ketuaRw || '';
+        document.getElementById('setIuran').value = s.iuranDefault || 25000;
+        document.getElementById('setPinBaru').value = '';
+        renderWarga();
+      }
 
       renderDashboard();
-      renderWarga();
       renderIuran();
       renderKas();
       renderSurat();
       renderInfo();
       renderPengaduan();
+    }
+
+    // Cari ID Kepala Keluarga dari KK yang sama untuk cek iuran warga
+    function getMyHouseholdIds() {
+      if (!isWarga()) return [];
+      const sameKk = db.warga.filter(w => w.noKk && w.noKk === session.warga.noKk).map(w => w.id);
+      return sameKk.length ? sameKk : [session.warga.id];
     }
 
     function renderDashboard() {
@@ -714,7 +846,27 @@
         saldo += (k.jenis === 'Pemasukan' ? nom : -nom);
       });
       document.getElementById('statSaldo').textContent = fmtRp(saldo);
-      document.getElementById('statSurat').textContent = db.surat.filter(s => s.status === 'Pending').length;
+
+      if (isPengurus()) {
+        document.getElementById('statSurat').textContent = db.surat.filter(s => s.status === 'Pending').length;
+      } else {
+        const w = session.warga;
+        document.getElementById('statSurat').textContent = db.surat.filter(s => s.nik === w.nik && s.status === 'Pending').length;
+        document.getElementById('wpNama').textContent = `${w.nama} (${w.statusKeluarga})`;
+        document.getElementById('wpDetail').textContent = `NIK: ${w.nik} • No. KK: ${w.noKk} • ${w.alamat} (${w.statusHunian})`;
+
+        const thisMonth = todayStr().substring(0, 7);
+        const hhIds = getMyHouseholdIds();
+        const paid = db.iuran.find(i => hhIds.includes(i.wargaId) && i.bulan === thisMonth && i.status === 'Lunas');
+        const badge = document.getElementById('wpIuranBadge');
+        if (paid) {
+          badge.textContent = `Lunas (${paid.tanggalBayar})`;
+          badge.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white';
+        } else {
+          badge.textContent = 'Belum Lunas';
+          badge.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-500 text-white';
+        }
+      }
 
       const pBox = document.getElementById('dashPengumuman');
       const latest = db.pengumuman.slice(-4).reverse();
@@ -749,7 +901,7 @@
       });
     }
 
-    // --- WARGA ---
+    // --- WARGA (PENGURUS ONLY) ---
     function renderWarga() {
       const q = (document.getElementById('searchWarga').value || '').toLowerCase();
       const fh = document.getElementById('filterHunian').value;
@@ -771,6 +923,7 @@
     }
 
     function openWargaModal(id = '') {
+      if (!isPengurus()) return;
       const w = id ? (db.warga.find(x => x.id === id) || {}) : {};
       openModal(w.id ? 'Edit Data Warga' : 'Tambah Data Warga', `
         <form onsubmit="submitItem(event, 'Warga')" class="space-y-3 text-sm">
@@ -804,19 +957,35 @@
     function renderIuran() {
       const bulan = document.getElementById('iuranBulan').value;
       const kkList = db.warga.filter(w => w.statusKeluarga === 'Kepala Keluarga');
-      const target = kkList.length ? kkList : db.warga;
+      let target = kkList.length ? kkList : db.warga;
+
+      if (isWarga()) {
+        const hhIds = getMyHouseholdIds();
+        target = target.filter(w => hhIds.includes(w.id));
+        if (!target.length) target = [session.warga];
+      }
+
       document.getElementById('tableIuran').innerHTML = target.length ? target.map(w => {
         const paid = db.iuran.find(i => i.wargaId === w.id && i.bulan === bulan && i.status === 'Lunas');
+        let actionHtml = '';
+        if (paid) {
+          actionHtml = `<span class="text-xs font-semibold text-emerald-700">${fmtRp(paid.nominal)}</span>`;
+        } else if (isPengurus()) {
+          actionHtml = `<button onclick="bayarIuran('${esc(w.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg">Tandai Lunas</button>`;
+        } else {
+          actionHtml = `<span class="text-xs text-slate-400">Tagihan: ${fmtRp(db.settings.iuranDefault || 25000)}</span>`;
+        }
         return `<tr class="hover:bg-slate-50">
           <td class="p-3 font-medium">${esc(w.nama)}</td>
           <td class="p-3 text-slate-600">${esc(w.alamat)}</td>
           <td class="p-3">${paid ? `<span class="px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-700 font-semibold">Lunas (${esc(paid.tanggalBayar)})</span>` : `<span class="px-2 py-0.5 rounded-full text-xs bg-rose-100 text-rose-700">Belum Bayar</span>`}</td>
-          <td class="p-3 text-right">${paid ? `<span class="text-xs text-slate-400">${fmtRp(paid.nominal)}</span>` : `<button onclick="bayarIuran('${esc(w.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg">Tandai Lunas</button>`}</td>
+          <td class="p-3 text-right">${actionHtml}</td>
         </tr>`;
-      }).join('') : '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada data warga.</td></tr>';
+      }).join('') : '<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada data iuran.</td></tr>';
     }
 
     async function bayarIuran(wargaId) {
+      if (!isPengurus()) return;
       const w = db.warga.find(x => x.id === wargaId);
       if (!w) return;
       const bulan = document.getElementById('iuranBulan').value;
@@ -834,17 +1003,19 @@
 
     function renderKas() {
       const list = [...db.kas].reverse();
+      const admin = isPengurus();
       document.getElementById('tableKas').innerHTML = list.length ? list.map(k => `
         <tr class="hover:bg-slate-50">
           <td class="p-3">${esc(k.tanggal)}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${k.jenis==='Pemasukan'?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}">${esc(k.jenis)}</span> <span class="text-xs text-slate-500 ml-1">${esc(k.kategori)}</span></td>
           <td class="p-3">${esc(k.keterangan)}</td>
           <td class="p-3 text-right font-semibold ${k.jenis==='Pemasukan'?'text-emerald-600':'text-rose-600'}">${k.jenis==='Pemasukan'?'+':'-'} ${fmtRp(k.nominal)}</td>
-          <td class="p-3 text-right"><button onclick="removeRecord('Kas','${esc(k.id)}')" class="text-rose-600 hover:underline text-xs">Hapus</button></td>
-        </tr>`).join('') : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada transaksi kas.</td></tr>';
+          ${admin ? `<td class="p-3 text-right"><button onclick="removeRecord('Kas','${esc(k.id)}')" class="text-rose-600 hover:underline text-xs">Hapus</button></td>` : ''}
+        </tr>`).join('') : `<tr><td colspan="${admin ? 5 : 4}" class="p-6 text-center text-slate-400">Belum ada transaksi kas.</td></tr>`;
     }
 
     function openKasModal() {
+      if (!isPengurus()) return;
       openModal('Catat Transaksi Kas', `
         <form onsubmit="submitItem(event, 'Kas')" class="space-y-3 text-sm">
           <div class="grid grid-cols-2 gap-3">
@@ -860,39 +1031,59 @@
 
     // --- SURAT ---
     function renderSurat() {
-      const list = [...db.surat].reverse();
-      document.getElementById('tableSurat').innerHTML = list.length ? list.map(s => `
-        <tr class="hover:bg-slate-50">
+      const admin = isPengurus();
+      let list = [...db.surat].reverse();
+      if (!admin) {
+        list = list.filter(s => s.nik === session.warga.nik);
+      }
+
+      document.getElementById('tableSurat').innerHTML = list.length ? list.map(s => {
+        let actions = '';
+        if (admin) {
+          actions = `
+            <button onclick="cetakSurat('${esc(s.id)}')" class="text-indigo-600 hover:underline text-xs font-semibold"><i class="fa-solid fa-print"></i> Cetak</button>
+            <button onclick="openSuratModal('${esc(s.id)}')" class="text-blue-600 hover:underline text-xs">Edit</button>
+            <button onclick="removeRecord('Surat','${esc(s.id)}')" class="text-rose-600 hover:underline text-xs">Hapus</button>`;
+        } else {
+          actions = s.status === 'Selesai'
+            ? `<button onclick="cetakSurat('${esc(s.id)}')" class="bg-indigo-600 text-white px-2.5 py-1 rounded text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i>Cetak</button>`
+            : `<span class="text-xs text-slate-400">Menunggu ACC</span>`;
+        }
+        return `<tr class="hover:bg-slate-50">
           <td class="p-3"><div class="font-semibold">${esc(s.nomorSurat)}</div><div class="text-xs text-slate-500">${esc(s.tanggal)}</div></td>
           <td class="p-3"><div>${esc(s.namaWarga)}</div><div class="text-xs text-slate-500">NIK: ${esc(s.nik)}</div></td>
           <td class="p-3"><div class="font-medium">${esc(s.jenisSurat)}</div><div class="text-xs text-slate-500">${esc(s.keperluan)}</div></td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${s.status==='Selesai'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(s.status)}</span></td>
-          <td class="p-3 text-right space-x-2">
-            <button onclick="cetakSurat('${esc(s.id)}')" class="text-indigo-600 hover:underline text-xs font-semibold"><i class="fa-solid fa-print"></i> Cetak</button>
-            <button onclick="openSuratModal('${esc(s.id)}')" class="text-blue-600 hover:underline text-xs">Edit</button>
-            <button onclick="removeRecord('Surat','${esc(s.id)}')" class="text-rose-600 hover:underline text-xs">Hapus</button>
-          </td>
-        </tr>`).join('') : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada pengajuan surat.</td></tr>';
+          <td class="p-3 text-right space-x-2">${actions}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada pengajuan surat.</td></tr>';
     }
 
     function openSuratModal(id = '') {
-      const s = id ? (db.surat.find(x => x.id === id) || {}) : {};
+      const admin = isPengurus();
+      const s = (admin && id) ? (db.surat.find(x => x.id === id) || {}) : {};
       const nextNo = s.nomorSurat || `${String(db.surat.length + 1).padStart(3,'0')}/RT${db.settings.rt||'003'}-RW${db.settings.rw||'005'}/${new Date().getFullYear()}`;
-      openModal(s.id ? 'Edit Surat' : 'Buat Surat Pengantar', `
+      const defaultNama = admin ? (s.namaWarga || '') : session.warga.nama;
+      const defaultNik = admin ? (s.nik || '') : session.warga.nik;
+
+      openModal(s.id ? 'Edit Surat Pengantar' : 'Ajukan Surat Pengantar', `
         <form onsubmit="submitItem(event, 'Surat')" class="space-y-3 text-sm">
           <input type="hidden" name="id" value="${esc(s.id||'')}">
           <div class="grid grid-cols-2 gap-3">
-            <div><label>Nomor Surat</label><input name="nomorSurat" value="${esc(nextNo)}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>Nomor Surat</label><input name="nomorSurat" value="${esc(nextNo)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
             <div><label>Tanggal</label><input type="date" name="tanggal" value="${esc(s.tanggal||todayStr())}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label>Nama Pemohon</label><input name="namaWarga" value="${esc(s.namaWarga||'')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
-            <div><label>NIK</label><input name="nik" value="${esc(s.nik||'')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>Nama Pemohon</label><input name="namaWarga" value="${esc(defaultNama)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
+            <div><label>NIK</label><input name="nik" value="${esc(defaultNik)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
           </div>
           <div><label>Jenis Surat</label><input name="jenisSurat" value="${esc(s.jenisSurat||'Surat Pengantar KTP/KK')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
           <div><label>Keperluan</label><textarea name="keperluan" rows="2" required class="w-full border rounded-lg px-3 py-2 mt-1">${esc(s.keperluan||'')}</textarea></div>
-          <div><label>Status</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${s.status==='Pending'?'selected':''}>Pending</option><option ${s.status==='Selesai'?'selected':''}>Selesai</option></select></div>
-          <button type="submit" class="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold">Simpan Surat</button>
+          ${admin
+            ? `<div><label>Status</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${s.status==='Pending'?'selected':''}>Pending</option><option ${s.status==='Selesai'?'selected':''}>Selesai</option></select></div>`
+            : `<input type="hidden" name="status" value="Pending">`
+          }
+          <button type="submit" class="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold">Kirim / Simpan Surat</button>
         </form>`);
     }
 
@@ -932,6 +1123,7 @@
 
     // --- PENGUMUMAN & RONDA ---
     function renderInfo() {
+      const admin = isPengurus();
       document.getElementById('listPengumuman').innerHTML = db.pengumuman.length ? [...db.pengumuman].reverse().map(p => `
         <div class="p-3 border rounded-lg flex justify-between gap-2">
           <div>
@@ -940,7 +1132,7 @@
             <h4 class="font-bold mt-1">${esc(p.judul)}</h4>
             <p class="text-slate-600 text-xs mt-1">${esc(p.isi)}</p>
           </div>
-          <button onclick="removeRecord('Pengumuman','${esc(p.id)}')" class="text-rose-500 text-xs self-start">Hapus</button>
+          ${admin ? `<button onclick="removeRecord('Pengumuman','${esc(p.id)}')" class="text-rose-500 text-xs self-start">Hapus</button>` : ''}
         </div>`).join('') : '<p class="text-slate-400">Belum ada pengumuman.</p>';
 
       document.getElementById('listRonda').innerHTML = db.ronda.length ? db.ronda.map(r => `
@@ -950,11 +1142,12 @@
             <p class="text-xs text-slate-700 mt-1">Petugas: ${esc(r.petugas)}</p>
             <p class="text-xs text-slate-400">${esc(r.catatan)}</p>
           </div>
-          <button onclick="removeRecord('Ronda','${esc(r.id)}')" class="text-rose-500 text-xs self-start">Hapus</button>
+          ${admin ? `<button onclick="removeRecord('Ronda','${esc(r.id)}')" class="text-rose-500 text-xs self-start">Hapus</button>` : ''}
         </div>`).join('') : '<p class="text-slate-400">Belum ada jadwal ronda.</p>';
     }
 
     function openPengumumanModal() {
+      if (!isPengurus()) return;
       openModal('Buat Pengumuman', `
         <form onsubmit="submitItem(event, 'Pengumuman')" class="space-y-3 text-sm">
           <div class="grid grid-cols-2 gap-3">
@@ -968,6 +1161,7 @@
     }
 
     function openRondaModal() {
+      if (!isPengurus()) return;
       openModal('Tambah Jadwal Ronda', `
         <form onsubmit="submitItem(event, 'Ronda')" class="space-y-3 text-sm">
           <div><label>Hari</label><select name="hari" class="w-full border rounded-lg px-3 py-2 mt-1"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option></select></div>
@@ -980,7 +1174,13 @@
 
     // --- PENGADUAN ---
     function renderPengaduan() {
-      document.getElementById('listPengaduan').innerHTML = db.pengaduan.length ? [...db.pengaduan].reverse().map(a => `
+      const admin = isPengurus();
+      let list = [...db.pengaduan].reverse();
+      if (!admin) {
+        list = list.filter(a => a.pelapor === session.warga.nama);
+      }
+
+      document.getElementById('listPengaduan').innerHTML = list.length ? list.map(a => `
         <div class="bg-white p-4 rounded-xl shadow-sm border space-y-2 text-sm">
           <div class="flex justify-between items-center">
             <span class="font-bold">${esc(a.pelapor)} <span class="text-xs font-normal text-slate-400">• ${esc(a.tanggal)}</span></span>
@@ -988,26 +1188,33 @@
           </div>
           <p class="text-xs text-blue-700 font-semibold">${esc(a.kategori)}</p>
           <p class="text-slate-600">${esc(a.isi)}</p>
-          <div class="flex justify-end gap-2 pt-2 border-t text-xs">
-            <button onclick="openPengaduanModal('${esc(a.id)}')" class="text-blue-600 hover:underline">Ubah Status</button>
-            <button onclick="removeRecord('Pengaduan','${esc(a.id)}')" class="text-rose-600 hover:underline">Hapus</button>
-          </div>
-        </div>`).join('') : '<p class="text-slate-400">Belum ada pengaduan warga.</p>';
+          ${admin ? `
+            <div class="flex justify-end gap-2 pt-2 border-t text-xs">
+              <button onclick="openPengaduanModal('${esc(a.id)}')" class="text-blue-600 hover:underline">Ubah Status</button>
+              <button onclick="removeRecord('Pengaduan','${esc(a.id)}')" class="text-rose-600 hover:underline">Hapus</button>
+            </div>` : ''}
+        </div>`).join('') : '<p class="text-slate-400">Belum ada pengaduan.</p>';
     }
 
     function openPengaduanModal(id = '') {
-      const a = id ? (db.pengaduan.find(x => x.id === id) || {}) : {};
-      openModal(a.id ? 'Update Pengaduan' : 'Catat Pengaduan Warga', `
+      const admin = isPengurus();
+      const a = (admin && id) ? (db.pengaduan.find(x => x.id === id) || {}) : {};
+      const defaultPelapor = admin ? (a.pelapor || '') : session.warga.nama;
+
+      openModal(a.id ? 'Update Pengaduan' : 'Kirim Pengaduan Warga', `
         <form onsubmit="submitItem(event, 'Pengaduan')" class="space-y-3 text-sm">
           <input type="hidden" name="id" value="${esc(a.id||'')}">
           <div class="grid grid-cols-2 gap-3">
             <div><label>Tanggal</label><input type="date" name="tanggal" value="${esc(a.tanggal||todayStr())}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
             <div><label>Kategori</label><select name="kategori" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${a.kategori==='Fasilitas'?'selected':''}>Fasilitas</option><option ${a.kategori==='Keamanan'?'selected':''}>Keamanan</option><option ${a.kategori==='Kebersihan'?'selected':''}>Kebersihan</option><option ${a.kategori==='Sosial'?'selected':''}>Sosial</option></select></div>
           </div>
-          <div><label>Nama Pelapor</label><input name="pelapor" value="${esc(a.pelapor||'')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+          <div><label>Nama Pelapor</label><input name="pelapor" value="${esc(defaultPelapor)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
           <div><label>Isi Laporan</label><textarea name="isi" rows="3" required class="w-full border rounded-lg px-3 py-2 mt-1">${esc(a.isi||'')}</textarea></div>
-          <div><label>Status</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${a.status==='Baru'?'selected':''}>Baru</option><option ${a.status==='Diproses'?'selected':''}>Diproses</option><option ${a.status==='Selesai'?'selected':''}>Selesai</option></select></div>
-          <button type="submit" class="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold">Simpan</button>
+          ${admin
+            ? `<div><label>Status</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${a.status==='Baru'?'selected':''}>Baru</option><option ${a.status==='Diproses'?'selected':''}>Diproses</option><option ${a.status==='Selesai'?'selected':''}>Selesai</option></select></div>`
+            : `<input type="hidden" name="status" value="Baru">`
+          }
+          <button type="submit" class="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold">Kirim Pengaduan</button>
         </form>`);
     }
 
@@ -1039,6 +1246,7 @@
     }
 
     async function removeRecord(tableName, id) {
+      if (!isPengurus()) return;
       if (!confirm('Yakin ingin menghapus data ini dari Supabase?')) return;
       showLoading(true, 'Menghapus data...');
       try {
@@ -1052,6 +1260,7 @@
 
     async function handleSaveSettings(e) {
       e.preventDefault();
+      if (!isPengurus()) return;
       const payload = {
         rt: document.getElementById('setRt').value,
         rw: document.getElementById('setRw').value,
@@ -1067,8 +1276,8 @@
       try {
         const res = await apiSaveSettings(payload);
         if (res.newPin) {
-          currentPin = res.newPin;
-          sessionStorage.setItem('rtrw_pin', res.newPin);
+          session.pin = res.newPin;
+          sessionStorage.setItem('rtrw_session', JSON.stringify(session));
         }
         await refreshAllData();
       } catch (err) {
@@ -1078,6 +1287,7 @@
     }
 
     function exportCSV(type) {
+      if (!isPengurus()) return;
       const rows = db[type] || [];
       if (!rows.length) return alert('Belum ada data untuk diekspor.');
       const keys = Object.keys(rows[0]);
