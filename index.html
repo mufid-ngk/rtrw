@@ -49,14 +49,14 @@
   <!-- TOAST -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-lg shadow-lg text-sm"></div>
 
-  <!-- LOGIN SCREEN (DUAL ROLE: WARGA & PENGURUS) -->
+  <!-- LOGIN SCREEN -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-900 via-blue-800 to-slate-900">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-7 text-center">
       <div class="w-16 h-16 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
         <i class="fa-solid fa-house-chimney-user"></i>
       </div>
       <h1 class="text-2xl font-bold text-slate-800">SI-RTRW Online</h1>
-      <p class="text-sm text-slate-500 mt-1 mb-5">Pilih peran untuk masuk ke layanan RT/RW</p>
+      <p class="text-sm text-slate-500 mt-1 mb-5">Portal Warga, Pengurus & Super Admin</p>
 
       <!-- Tab Pilihan Role -->
       <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl mb-5 text-sm font-semibold">
@@ -64,7 +64,7 @@
           <i class="fa-solid fa-user mr-1"></i> Warga
         </button>
         <button type="button" id="loginTabPengurus" onclick="switchLoginRole('pengurus')" class="py-2 rounded-lg text-slate-500 hover:text-slate-700 transition">
-          <i class="fa-solid fa-user-shield mr-1"></i> Pengurus
+          <i class="fa-solid fa-user-shield mr-1"></i> Pengurus / Admin
         </button>
       </div>
 
@@ -78,20 +78,28 @@
         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition">
           <i class="fa-solid fa-right-to-bracket mr-2"></i>Masuk sebagai Warga
         </button>
-        <p class="text-xs text-slate-400">Gunakan NIK yang telah didaftarkan oleh pengurus RT.<br>(Demo: <b>3571011205800001</b>)</p>
+        <p class="text-xs text-slate-400">Demo Warga: <b>3571011205800001</b></p>
       </form>
 
-      <!-- Form Login Pengurus -->
-      <form id="formLoginPengurus" onsubmit="handlePengurusLogin(event)" class="hidden space-y-4">
+      <!-- Form Login Pengurus & Super Admin -->
+      <form id="formLoginPengurus" onsubmit="handlePengurusLogin(event)" class="hidden space-y-3">
         <div>
-          <label class="block text-left text-xs font-semibold text-slate-600 mb-1">PIN Pengurus RT/RW</label>
+          <label class="block text-left text-xs font-semibold text-slate-600 mb-1">Username Pengurus / Super Admin</label>
+          <input type="text" id="userInput" required placeholder="Contoh: superadmin"
+            class="w-full px-4 py-2.5 text-center text-base border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-left text-xs font-semibold text-slate-600 mb-1">PIN Akses</label>
           <input type="password" id="pinInput" required placeholder="Contoh: 123456"
-            class="w-full px-4 py-3 text-center tracking-widest text-lg border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            class="w-full px-4 py-2.5 text-center tracking-widest text-lg border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
         <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl transition">
-          <i class="fa-solid fa-shield-halved mr-2"></i>Masuk sebagai Pengurus
+          <i class="fa-solid fa-shield-halved mr-2"></i>Masuk Pengurus / Admin
         </button>
-        <p class="text-xs text-slate-400">PIN default awal: <b>123456</b> (ubah di menu Pengaturan)</p>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Default Super Admin: <b>superadmin</b> / PIN <b>123456</b><br>
+          Contoh Pengurus: <b>ketuart03</b> / PIN <b>123456</b>
+        </p>
       </form>
     </div>
   </div>
@@ -123,9 +131,9 @@
           </div>
         </div>
         <!-- Badge Role Aktif -->
-        <div id="roleBadgeBox" class="mt-3 px-3 py-2 rounded-lg bg-blue-900/70 text-xs flex items-center justify-between">
-          <span id="roleUserName" class="font-semibold truncate text-white">Pengurus</span>
-          <span id="roleTag" class="px-2 py-0.5 rounded bg-blue-600 text-[10px] font-bold uppercase">Admin</span>
+        <div class="mt-3 px-3 py-2 rounded-lg bg-blue-900/70 text-xs flex items-center justify-between gap-2">
+          <span id="roleUserName" class="font-semibold truncate text-white">-</span>
+          <span id="roleTag" class="px-2 py-0.5 rounded bg-blue-600 text-[10px] font-bold uppercase shrink-0">-</span>
         </div>
       </div>
 
@@ -148,6 +156,10 @@
         <button onclick="showPage('pengaduan')" id="nav-pengaduan" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-comments w-5"></i> Pengaduan Warga
         </button>
+        <!-- MENU BARU KHUSUS SUPER ADMIN -->
+        <button onclick="showPage('referensi')" id="nav-referensi" class="superadmin-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition text-amber-300">
+          <i class="fa-solid fa-folder-tree w-5"></i> Referensi RT/RW & Pengurus
+        </button>
         <button onclick="showPage('pengaturan')" id="nav-pengaturan" class="pengurus-only nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-blue-900 transition">
           <i class="fa-solid fa-gear w-5"></i> Pengaturan RT/RW
         </button>
@@ -157,7 +169,7 @@
         <button onclick="refreshAllData()" class="w-full py-2 px-3 bg-blue-900 hover:bg-blue-800 rounded-lg flex items-center justify-center gap-2 text-blue-100">
           <i class="fa-solid fa-rotate"></i> Sinkronkan Data
         </button>
-        <button onclick="handleLoadDemo()" class="pengurus-only w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-600 rounded-lg flex items-center justify-center gap-2 text-white">
+        <button onclick="handleLoadDemo()" class="superadmin-only w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-600 rounded-lg flex items-center justify-center gap-2 text-white">
           <i class="fa-solid fa-database"></i> Muat Data Demo
         </button>
         <button onclick="handleLogout()" class="w-full py-2 px-3 bg-rose-700/80 hover:bg-rose-700 rounded-lg flex items-center justify-center gap-2 text-white">
@@ -189,7 +201,7 @@
         </div>
 
         <!-- Kartu Profil Singkat Khusus Warga -->
-        <div id="wargaProfileCard" class="warga-only hidden bg-gradient-to-r from-blue-800 to-indigo-800 text-white p-5 rounded-2xl shadow-md">
+        <div class="warga-only hidden bg-gradient-to-r from-blue-800 to-indigo-800 text-white p-5 rounded-2xl shadow-md">
           <div class="flex flex-wrap justify-between items-center gap-4">
             <div>
               <p class="text-xs text-blue-200 uppercase font-semibold">Kartu Identitas Warga Terdaftar</p>
@@ -234,23 +246,18 @@
         </div>
       </section>
 
-      <!-- PAGE: WARGA (KHUSUS PENGURUS) -->
+      <!-- PAGE: WARGA -->
       <section id="page-warga" class="page-section hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h1 class="text-2xl font-bold">Data Warga & KK</h1>
           <div class="flex gap-2">
-            <button onclick="exportCSV('warga')" class="bg-slate-700 hover:bg-slate-800 text-white text-sm px-3 py-2 rounded-lg">
-              <i class="fa-solid fa-file-csv mr-1"></i> Ekspor CSV
-            </button>
-            <button onclick="openWargaModal()" class="bg-blue-700 hover:bg-blue-800 text-white text-sm px-3.5 py-2 rounded-lg">
-              <i class="fa-solid fa-plus mr-1"></i> Tambah Warga
-            </button>
+            <button onclick="exportCSV('warga')" class="bg-slate-700 hover:bg-slate-800 text-white text-sm px-3 py-2 rounded-lg"><i class="fa-solid fa-file-csv mr-1"></i> Ekspor CSV</button>
+            <button onclick="openWargaModal()" class="bg-blue-700 hover:bg-blue-800 text-white text-sm px-3.5 py-2 rounded-lg"><i class="fa-solid fa-plus mr-1"></i> Tambah Warga</button>
           </div>
         </div>
 
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-3">
-          <input type="text" id="searchWarga" oninput="renderWarga()" placeholder="Cari nama, NIK, atau alamat..."
-            class="flex-1 min-w-[200px] px-3 py-2 border rounded-lg text-sm">
+          <input type="text" id="searchWarga" oninput="renderWarga()" placeholder="Cari nama, NIK, atau alamat..." class="flex-1 min-w-[200px] px-3 py-2 border rounded-lg text-sm">
           <select id="filterHunian" onchange="renderWarga()" class="px-3 py-2 border rounded-lg text-sm">
             <option value="">Semua Status Hunian</option>
             <option value="Tetap">Tetap</option>
@@ -337,9 +344,7 @@
             <h1 class="text-2xl font-bold">Layanan Surat Pengantar</h1>
             <p id="suratSub" class="text-xs text-slate-500">Pengajuan & pencetakan surat pengantar RT/RW</p>
           </div>
-          <button onclick="openSuratModal()" class="bg-blue-700 text-white text-sm px-3.5 py-2 rounded-lg">
-            <i class="fa-solid fa-plus mr-1"></i> Ajukan Surat
-          </button>
+          <button onclick="openSuratModal()" class="bg-blue-700 text-white text-sm px-3.5 py-2 rounded-lg"><i class="fa-solid fa-plus mr-1"></i> Ajukan Surat</button>
         </div>
         <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
           <table class="w-full text-sm text-left">
@@ -385,16 +390,74 @@
             <h1 class="text-2xl font-bold">Pengaduan & Aspirasi Warga</h1>
             <p id="pengaduanSub" class="text-xs text-slate-500">Sampaikan laporan fasilitas, keamanan, atau kebersihan lingkungan</p>
           </div>
-          <button onclick="openPengaduanModal()" class="bg-blue-700 text-white text-sm px-3.5 py-2 rounded-lg">
-            <i class="fa-solid fa-plus mr-1"></i> Kirim Pengaduan
-          </button>
+          <button onclick="openPengaduanModal()" class="bg-blue-700 text-white text-sm px-3.5 py-2 rounded-lg"><i class="fa-solid fa-plus mr-1"></i> Kirim Pengaduan</button>
         </div>
         <div id="listPengaduan" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- PAGE: PENGATURAN (KHUSUS PENGURUS) -->
+      <!-- PAGE BARU: REFERENSI (CRUD PENGURUS & RT/RW - KHUSUS SUPER ADMIN) -->
+      <section id="page-referensi" class="page-section hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold">Data Referensi Master</h1>
+            <p class="text-xs text-slate-500">Khusus Super Admin — Kelola daftar akun Pengurus dan Wilayah RT/RW</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="switchRefTab('pengurus')" id="tab-ref-pengurus" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-700 text-white">Referensi Pengurus</button>
+            <button onclick="switchRefTab('rtrw')" id="tab-ref-rtrw" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white border text-slate-700">Referensi RT/RW</button>
+          </div>
+        </div>
+
+        <!-- SUBTAB REFERENSI PENGURUS -->
+        <div id="ref-pengurus" class="space-y-4">
+          <div class="flex justify-end">
+            <button onclick="openRefPengurusModal()" class="bg-blue-700 hover:bg-blue-800 text-white text-sm px-3.5 py-2 rounded-lg">
+              <i class="fa-solid fa-user-plus mr-1"></i> Tambah Pengurus / Admin
+            </button>
+          </div>
+          <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 border-b text-slate-600">
+                <tr>
+                  <th class="p-3">Nama & Jabatan</th>
+                  <th class="p-3">Username & PIN</th>
+                  <th class="p-3">Role & Wilayah</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableRefPengurus" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUBTAB REFERENSI RT/RW -->
+        <div id="ref-rtrw" class="hidden space-y-4">
+          <div class="flex justify-end">
+            <button onclick="openRefRtrwModal()" class="bg-indigo-700 hover:bg-indigo-800 text-white text-sm px-3.5 py-2 rounded-lg">
+              <i class="fa-solid fa-plus mr-1"></i> Tambah Wilayah RT/RW
+            </button>
+          </div>
+          <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 border-b text-slate-600">
+                <tr>
+                  <th class="p-3">RT / RW</th>
+                  <th class="p-3">Kelurahan / Kecamatan / Kota</th>
+                  <th class="p-3">Ketua RT & RW</th>
+                  <th class="p-3">Iuran & Status</th>
+                  <th class="p-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tableRefRtrw" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: PENGATURAN -->
       <section id="page-pengaturan" class="page-section hidden max-w-2xl space-y-4">
-        <h1 class="text-2xl font-bold">Pengaturan RT/RW & Keamanan</h1>
+        <h1 class="text-2xl font-bold">Pengaturan Wilayah Aktif (Kop Surat)</h1>
         <form onsubmit="handleSaveSettings(event)" class="bg-white p-6 rounded-xl shadow-sm border space-y-4 text-sm">
           <div class="grid grid-cols-2 gap-4">
             <div><label class="font-medium">Nomor RT</label><input id="setRt" class="w-full mt-1 px-3 py-2 border rounded-lg" required></div>
@@ -409,9 +472,9 @@
             <div><label class="font-medium">Nama Ketua RT</label><input id="setKetuaRt" class="w-full mt-1 px-3 py-2 border rounded-lg" required></div>
             <div><label class="font-medium">Nama Ketua RW</label><input id="setKetuaRw" class="w-full mt-1 px-3 py-2 border rounded-lg" required></div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div><label class="font-medium">Nominal Iuran Default (Rp)</label><input type="number" id="setIuran" class="w-full mt-1 px-3 py-2 border rounded-lg" required></div>
-            <div><label class="font-medium text-rose-700">Ubah PIN Pengurus (Opsional)</label><input type="password" id="setPinBaru" placeholder="Kosongkan jika tidak diubah" class="w-full mt-1 px-3 py-2 border border-rose-300 rounded-lg"></div>
+          <div>
+            <label class="font-medium">Nominal Iuran Default (Rp)</label>
+            <input type="number" id="setIuran" class="w-full mt-1 px-3 py-2 border rounded-lg" required>
           </div>
           <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-5 py-2.5 rounded-lg">
             <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pengaturan
@@ -440,16 +503,17 @@
     const SUPABASE_KEY = "sb_publishable_lPAJmJ0Z_n6qDABkuahwJA_orgvVBrT";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Sesi Role: { role: 'pengurus', pin } ATAU { role: 'warga', warga: {...} }
+    // Sesi: { role: 'Super Admin' | 'Pengurus' | 'Warga', user: {...} }
     let session = null;
     try { session = JSON.parse(sessionStorage.getItem('rtrw_session') || 'null'); } catch { session = null; }
 
-    let db = { settings: {}, warga: [], iuran: [], kas: [], surat: [], pengumuman: [], ronda: [], pengaduan: [] };
+    let db = { settings: {}, ref_rtrw: [], pengurus: [], warga: [], iuran: [], kas: [], surat: [], pengumuman: [], ronda: [], pengaduan: [] };
     let kasChartInstance = null;
     let deferredPrompt = null;
 
-    const isPengurus = () => session && session.role === 'pengurus';
-    const isWarga = () => session && session.role === 'warga';
+    const isSuperAdmin = () => session && session.role === 'Super Admin';
+    const isPengurus = () => session && (session.role === 'Pengurus' || session.role === 'Super Admin');
+    const isWarga = () => session && session.role === 'Warga';
     const todayStr = () => new Date().toISOString().split('T')[0];
     const fmtRp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
     const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -508,7 +572,7 @@
     }
 
     // =========================================================
-    // LOGIN DUAL ROLE
+    // LOGIN (WARGA, PENGURUS, & DEFAULT SUPER ADMIN)
     // =========================================================
     function switchLoginRole(role) {
       const tabW = document.getElementById('loginTabWarga');
@@ -531,18 +595,40 @@
 
     async function handlePengurusLogin(e) {
       e.preventDefault();
+      const username = document.getElementById('userInput').value.trim().toLowerCase();
       const pin = document.getElementById('pinInput').value.trim();
-      showLoading(true, 'Memeriksa PIN Pengurus...');
+      showLoading(true, 'Memeriksa akun Pengurus/Admin...');
       try {
-        const res = await apiVerifyPin(pin);
-        if (res.ok) {
-          session = { role: 'pengurus', pin };
-          sessionStorage.setItem('rtrw_session', JSON.stringify(session));
-          await enterApp();
-        } else {
+        const { data, error } = await sb.from('pengurus').select('*').eq('username', username).maybeSingle();
+        if (error) throw new Error(error.message);
+
+        if (!data) {
+          // Fallback jika tabel pengurus kosong tapi user pakai default superadmin / 123456
+          if (username === 'superadmin' && pin === '123456') {
+            session = { role: 'Super Admin', user: { id: 'PGR-SUPERADMIN', username: 'superadmin', nama: 'Super Administrator', jabatan: 'Super Admin Sistem', role: 'Super Admin' } };
+            sessionStorage.setItem('rtrw_session', JSON.stringify(session));
+            await enterApp();
+            return;
+          }
           showLoading(false);
-          alert(res.message);
+          alert('Username tidak ditemukan! Coba username: superadmin');
+          return;
         }
+
+        if (data.status !== 'Aktif') {
+          showLoading(false);
+          alert('Akun ini sedang dinonaktifkan oleh Super Admin.');
+          return;
+        }
+        if (String(data.pin).trim() !== pin) {
+          showLoading(false);
+          alert('PIN salah!');
+          return;
+        }
+
+        session = { role: data.role === 'Super Admin' ? 'Super Admin' : 'Pengurus', user: data };
+        sessionStorage.setItem('rtrw_session', JSON.stringify(session));
+        await enterApp();
       } catch (err) {
         showLoading(false);
         alert('Gagal terhubung ke Supabase: ' + err.message);
@@ -561,7 +647,7 @@
           alert('NIK tidak ditemukan! Pastikan NIK Anda sudah didaftarkan oleh Pengurus RT.');
           return;
         }
-        session = { role: 'warga', warga: data };
+        session = { role: 'Warga', user: data };
         sessionStorage.setItem('rtrw_session', JSON.stringify(session));
         await enterApp();
       } catch (err) {
@@ -573,16 +659,11 @@
     async function enterApp() {
       showLoading(true, 'Mengambil data dari Supabase...');
       try {
-        if (isPengurus()) {
-          const check = await apiVerifyPin(session.pin);
-          if (!check.ok) throw new Error('Sesi PIN sudah tidak valid');
-        }
         db = await apiGetAllData();
-        // Perbarui data profil warga jika login sebagai warga
         if (isWarga()) {
-          const fresh = db.warga.find(w => w.nik === session.warga.nik);
+          const fresh = db.warga.find(w => w.nik === session.user.nik);
           if (!fresh) throw new Error('Data NIK Anda sudah tidak terdaftar');
-          session.warga = fresh;
+          session.user = fresh;
           sessionStorage.setItem('rtrw_session', JSON.stringify(session));
         }
 
@@ -593,62 +674,58 @@
       } catch (err) {
         sessionStorage.removeItem('rtrw_session');
         session = null;
-        alert(err.message);
+        alert('Gagal memuat data: ' + err.message);
       } finally {
         showLoading(false);
       }
     }
 
     function applyRoleUI() {
+      const superAdm = isSuperAdmin();
       const admin = isPengurus();
+
+      document.querySelectorAll('.superadmin-only').forEach(el => el.classList.toggle('hidden', !superAdm));
       document.querySelectorAll('.pengurus-only').forEach(el => el.classList.toggle('hidden', !admin));
       document.querySelectorAll('.warga-only').forEach(el => el.classList.toggle('hidden', admin));
 
-      if (admin) {
-        document.getElementById('roleUserName').textContent = 'Pengurus RT/RW';
-        document.getElementById('roleTag').textContent = 'Pengurus';
-        document.getElementById('roleTag').className = 'px-2 py-0.5 rounded bg-blue-600 text-[10px] font-bold uppercase text-white';
-        document.getElementById('dashTitle').textContent = 'Dashboard Pengurus';
+      document.getElementById('roleUserName').textContent = session.user.nama || session.role;
+      const tag = document.getElementById('roleTag');
+      if (superAdm) {
+        tag.textContent = 'Super Admin';
+        tag.className = 'px-2 py-0.5 rounded bg-amber-500 text-[10px] font-bold uppercase text-slate-900 shrink-0';
+        document.getElementById('dashTitle').textContent = 'Dashboard Super Admin';
         document.getElementById('statSuratLabel').textContent = 'Surat Pending (Semua)';
-        document.getElementById('iuranHint').textContent = 'Menandai lunas akan otomatis mencatat pemasukan di Buku Kas.';
-        document.getElementById('suratSub').textContent = 'Kelola pengajuan, ubah status, dan cetak surat pengantar warga';
-        document.getElementById('pengaduanSub').textContent = 'Kelola dan tindak lanjuti seluruh laporan warga';
+      } else if (admin) {
+        tag.textContent = 'Pengurus';
+        tag.className = 'px-2 py-0.5 rounded bg-blue-600 text-[10px] font-bold uppercase text-white shrink-0';
+        document.getElementById('dashTitle').textContent = `Dashboard (${session.user.jabatan || 'Pengurus'})`;
+        document.getElementById('statSuratLabel').textContent = 'Surat Pending (Semua)';
       } else {
-        document.getElementById('roleUserName').textContent = session.warga.nama;
-        document.getElementById('roleTag').textContent = 'Warga';
-        document.getElementById('roleTag').className = 'px-2 py-0.5 rounded bg-emerald-600 text-[10px] font-bold uppercase text-white';
-        document.getElementById('dashTitle').textContent = `Halo, ${session.warga.nama}`;
+        tag.textContent = 'Warga';
+        tag.className = 'px-2 py-0.5 rounded bg-emerald-600 text-[10px] font-bold uppercase text-white shrink-0';
+        document.getElementById('dashTitle').textContent = `Halo, ${session.user.nama}`;
         document.getElementById('statSuratLabel').textContent = 'Surat Saya (Pending)';
-        document.getElementById('iuranHint').textContent = 'Menampilkan status iuran bulanan keluarga Anda (hubungi Bendahara untuk pembayaran).';
-        document.getElementById('suratSub').textContent = 'Ajukan surat pengantar dan cetak setelah disetujui (Selesai) oleh Pengurus';
-        document.getElementById('pengaduanSub').textContent = 'Kirim pengaduan dan pantau status tindak lanjutnya';
       }
     }
 
     // =========================================================
-    // LAPISAN DATABASE SUPABASE
+    // LAPISAN DATABASE SUPABASE (AMAN TANPA ORDER CREATED_AT)
     // =========================================================
-    async function apiVerifyPin(pin) {
-      const { data, error } = await sb.from('pengaturan').select('value').eq('key', 'pin').maybeSingle();
-      if (error) throw new Error(error.message);
-      const validPin = data ? String(data.value).trim() : '123456';
-      if (String(pin).trim() !== validPin) return { ok: false, message: 'PIN Pengurus salah!' };
-      return { ok: true };
-    }
-
     async function apiGetAllData() {
-      const [pengaturan, warga, iuran, kas, surat, pengumuman, ronda, pengaduan] = await Promise.all([
+      const [pengaturan, ref_rtrw, pengurus, warga, iuran, kas, surat, pengumuman, ronda, pengaduan] = await Promise.all([
         sb.from('pengaturan').select('*'),
-        sb.from('warga').select('*').order('created_at', { ascending: true }),
-        sb.from('iuran').select('*').order('created_at', { ascending: true }),
-        sb.from('kas').select('*').order('tanggal', { ascending: true }),
-        sb.from('surat').select('*').order('created_at', { ascending: true }),
-        sb.from('pengumuman').select('*').order('created_at', { ascending: true }),
-        sb.from('ronda').select('*').order('created_at', { ascending: true }),
-        sb.from('pengaduan').select('*').order('created_at', { ascending: true })
+        sb.from('ref_rtrw').select('*'),
+        sb.from('pengurus').select('*'),
+        sb.from('warga').select('*'),
+        sb.from('iuran').select('*'),
+        sb.from('kas').select('*'),
+        sb.from('surat').select('*'),
+        sb.from('pengumuman').select('*'),
+        sb.from('ronda').select('*'),
+        sb.from('pengaduan').select('*')
       ]);
 
-      for (const res of [pengaturan, warga, iuran, kas, surat, pengumuman, ronda, pengaduan]) {
+      for (const res of [pengaturan, ref_rtrw, pengurus, warga, iuran, kas, surat, pengumuman, ronda, pengaduan]) {
         if (res.error) throw new Error(res.error.message);
       }
 
@@ -657,9 +734,11 @@
 
       return {
         settings,
+        ref_rtrw: ref_rtrw.data || [],
+        pengurus: pengurus.data || [],
         warga: warga.data || [],
         iuran: iuran.data || [],
-        kas: kas.data || [],
+        kas: (kas.data || []).sort((a, b) => String(a.tanggal || '').localeCompare(String(b.tanggal || ''))),
         surat: surat.data || [],
         pengumuman: pengumuman.data || [],
         ronda: ronda.data || [],
@@ -669,8 +748,11 @@
 
     async function apiSaveItem(tableName, item) {
       const table = tableName.toLowerCase();
-      if (!item.id) item.id = tableName.substring(0, 3).toUpperCase() + '-' + Date.now();
+      if (!item.id) item.id = table.substring(0, 3).toUpperCase() + '-' + Date.now();
       if (table === 'kas' || table === 'iuran') item.nominal = Number(item.nominal) || 0;
+      if (table === 'ref_rtrw') item.iuranDefault = Number(item.iuranDefault) || 25000;
+      if (table === 'pengurus' && item.username) item.username = item.username.trim().toLowerCase();
+
       const { error } = await sb.from(table).upsert(item, { onConflict: 'id' });
       if (error) throw new Error(error.message);
     }
@@ -684,26 +766,16 @@
       const today = todayStr();
       const iuranId = `IUR-${wargaId}-${bulan}`;
       const nom = Number(nominal) || 0;
-
-      const r1 = await sb.from('iuran').upsert({
-        id: iuranId, wargaId, namaWarga, bulan, nominal: nom, tanggalBayar: today, status: 'Lunas'
-      }, { onConflict: 'id' });
+      const r1 = await sb.from('iuran').upsert({ id: iuranId, wargaId, namaWarga, bulan, nominal: nom, tanggalBayar: today, status: 'Lunas' }, { onConflict: 'id' });
       if (r1.error) throw new Error(r1.error.message);
-
-      const r2 = await sb.from('kas').upsert({
-        id: `KAS-${iuranId}`, tanggal: today, jenis: 'Pemasukan', kategori: 'Iuran Bulanan',
-        keterangan: `Iuran ${bulan} - ${namaWarga}`, nominal: nom
-      }, { onConflict: 'id' });
+      const r2 = await sb.from('kas').upsert({ id: `KAS-${iuranId}`, tanggal: today, jenis: 'Pemasukan', kategori: 'Iuran Bulanan', keterangan: `Iuran ${bulan} - ${namaWarga}`, nominal: nom }, { onConflict: 'id' });
       if (r2.error) throw new Error(r2.error.message);
     }
 
     async function apiSaveSettings(payload) {
-      const rows = Object.entries(payload)
-        .filter(([k, v]) => !(k === 'pin' && (!v || String(v).trim() === '')))
-        .map(([key, value]) => ({ key, value: String(value) }));
+      const rows = Object.entries(payload).map(([key, value]) => ({ key, value: String(value) }));
       const { error } = await sb.from('pengaturan').upsert(rows, { onConflict: 'key' });
       if (error) throw new Error(error.message);
-      return { newPin: payload.pin ? String(payload.pin).trim() : '' };
     }
 
     async function apiLoadDemoData() {
@@ -725,16 +797,13 @@
           { id: `IUR-WRG-1-${thisMonth}`, wargaId: 'WRG-1', namaWarga: 'Budi Santoso', bulan: thisMonth, nominal: 25000, tanggalBayar: `${thisMonth}-05`, status: 'Lunas' }
         ], { onConflict: 'id', ignoreDuplicates: true }),
         sb.from('surat').upsert([
-          { id: 'SRT-1', nomorSurat: '001/RT03-RW05/2026', tanggal: today, namaWarga: 'Budi Santoso', nik: '3571011205800001', jenisSurat: 'Surat Pengantar Domisili', keperluan: 'Pengurusan administrasi perbankan', status: 'Selesai' },
-          { id: 'SRT-2', nomorSurat: '002/RT03-RW05/2026', tanggal: today, namaWarga: 'Andi Pratama', nik: '3571011909920004', jenisSurat: 'Surat Pengantar KTP/KK', keperluan: 'Pembuatan surat keterangan tinggal sementara', status: 'Pending' }
+          { id: 'SRT-1', nomorSurat: '001/RT03-RW05/2026', tanggal: today, namaWarga: 'Budi Santoso', nik: '3571011205800001', jenisSurat: 'Surat Pengantar Domisili', keperluan: 'Pengurusan administrasi perbankan', status: 'Selesai' }
         ], { onConflict: 'id', ignoreDuplicates: true }),
         sb.from('pengumuman').upsert([
-          { id: 'PNG-1', tanggal: today, judul: 'Kerja Bakti Minggu Pagi', isi: 'Diharapkan seluruh warga membawa alat kebersihan pukul 07.00 WIB di depan Pos Kamling.', kategori: 'Kegiatan' },
-          { id: 'PNG-2', tanggal: today, judul: 'Pembayaran Iuran Kas Bulanan', isi: 'Mohon kesediaan warga untuk melunasi iuran kas paling lambat tanggal 10 setiap bulannya.', kategori: 'Keuangan' }
+          { id: 'PNG-1', tanggal: today, judul: 'Kerja Bakti Minggu Pagi', isi: 'Diharapkan seluruh warga membawa alat kebersihan pukul 07.00 WIB di depan Pos Kamling.', kategori: 'Kegiatan' }
         ], { onConflict: 'id', ignoreDuplicates: true }),
         sb.from('ronda').upsert([
-          { id: 'RND-1', hari: 'Senin', petugas: 'Budi Santoso, Slamet Raharjo', koordinator: 'Budi Santoso', catatan: 'Pos Kamling Utama' },
-          { id: 'RND-2', hari: 'Selasa', petugas: 'Andi Pratama, Eko Prasetyo', koordinator: 'Andi Pratama', catatan: 'Pos Kamling Utama' }
+          { id: 'RND-1', hari: 'Senin', petugas: 'Budi Santoso, Slamet Raharjo', koordinator: 'Budi Santoso', catatan: 'Pos Kamling Utama' }
         ], { onConflict: 'id', ignoreDuplicates: true }),
         sb.from('pengaduan').upsert([
           { id: 'ADU-1', tanggal: today, pelapor: 'Slamet Raharjo', kategori: 'Fasilitas', isi: 'Lampu penerangan jalan di ujung Jl. Melati mati sejak 2 hari lalu.', status: 'Diproses' }
@@ -759,7 +828,7 @@
       try {
         db = await apiGetAllData();
         renderAll();
-        showToast('Data berhasil disinkronkan dari Supabase');
+        showToast('Data berhasil disinkronkan');
       } catch (err) {
         alert(err.message);
       } finally {
@@ -773,7 +842,7 @@
     }
 
     async function handleLoadDemo() {
-      if (!isPengurus()) return;
+      if (!isSuperAdmin()) return;
       if (!confirm('Muat data simulasi contoh ke database Supabase?')) return;
       showLoading(true, 'Mengisi data demo...');
       try {
@@ -790,9 +859,9 @@
     }
 
     function showPage(page) {
-      if (!isPengurus() && (page === 'warga' || page === 'pengaturan')) {
-        return showToast('Menu ini khusus Pengurus RT/RW');
-      }
+      if (page === 'referensi' && !isSuperAdmin()) return showToast('Menu ini khusus Super Admin');
+      if ((page === 'warga' || page === 'pengaturan') && !isPengurus()) return showToast('Menu ini khusus Pengurus / Admin');
+
       document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
       document.getElementById('page-' + page).classList.remove('hidden');
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
@@ -816,8 +885,12 @@
         document.getElementById('setKetuaRt').value = s.ketuaRt || '';
         document.getElementById('setKetuaRw').value = s.ketuaRw || '';
         document.getElementById('setIuran').value = s.iuranDefault || 25000;
-        document.getElementById('setPinBaru').value = '';
         renderWarga();
+      }
+
+      if (isSuperAdmin()) {
+        renderRefPengurus();
+        renderRefRtrw();
       }
 
       renderDashboard();
@@ -828,44 +901,32 @@
       renderPengaduan();
     }
 
-    // Cari ID Kepala Keluarga dari KK yang sama untuk cek iuran warga
     function getMyHouseholdIds() {
       if (!isWarga()) return [];
-      const sameKk = db.warga.filter(w => w.noKk && w.noKk === session.warga.noKk).map(w => w.id);
-      return sameKk.length ? sameKk : [session.warga.id];
+      const sameKk = db.warga.filter(w => w.noKk && w.noKk === session.user.noKk).map(w => w.id);
+      return sameKk.length ? sameKk : [session.user.id];
     }
 
     function renderDashboard() {
       document.getElementById('statWarga').textContent = db.warga.length;
-      const kkSet = new Set(db.warga.map(w => w.noKk).filter(Boolean));
-      document.getElementById('statKK').textContent = kkSet.size;
+      document.getElementById('statKK').textContent = new Set(db.warga.map(w => w.noKk).filter(Boolean)).size;
 
       let saldo = 0;
-      db.kas.forEach(k => {
-        const nom = Number(k.nominal) || 0;
-        saldo += (k.jenis === 'Pemasukan' ? nom : -nom);
-      });
+      db.kas.forEach(k => saldo += (k.jenis === 'Pemasukan' ? (Number(k.nominal) || 0) : -(Number(k.nominal) || 0)));
       document.getElementById('statSaldo').textContent = fmtRp(saldo);
 
       if (isPengurus()) {
         document.getElementById('statSurat').textContent = db.surat.filter(s => s.status === 'Pending').length;
       } else {
-        const w = session.warga;
+        const w = session.user;
         document.getElementById('statSurat').textContent = db.surat.filter(s => s.nik === w.nik && s.status === 'Pending').length;
         document.getElementById('wpNama').textContent = `${w.nama} (${w.statusKeluarga})`;
         document.getElementById('wpDetail').textContent = `NIK: ${w.nik} • No. KK: ${w.noKk} • ${w.alamat} (${w.statusHunian})`;
-
         const thisMonth = todayStr().substring(0, 7);
-        const hhIds = getMyHouseholdIds();
-        const paid = db.iuran.find(i => hhIds.includes(i.wargaId) && i.bulan === thisMonth && i.status === 'Lunas');
+        const paid = db.iuran.find(i => getMyHouseholdIds().includes(i.wargaId) && i.bulan === thisMonth && i.status === 'Lunas');
         const badge = document.getElementById('wpIuranBadge');
-        if (paid) {
-          badge.textContent = `Lunas (${paid.tanggalBayar})`;
-          badge.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white';
-        } else {
-          badge.textContent = 'Belum Lunas';
-          badge.className = 'inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-500 text-white';
-        }
+        badge.textContent = paid ? `Lunas (${paid.tanggalBayar})` : 'Belum Lunas';
+        badge.className = `inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold text-white ${paid ? 'bg-emerald-500' : 'bg-rose-500'}`;
       }
 
       const pBox = document.getElementById('dashPengumuman');
@@ -879,10 +940,7 @@
 
       const months = [];
       const now = new Date();
-      for (let i = 5; i >= 0; i--) {
-        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        months.push(d.toISOString().substring(0, 7));
-      }
+      for (let i = 5; i >= 0; i--) months.push(new Date(now.getFullYear(), now.getMonth() - i, 1).toISOString().substring(0, 7));
       const pemasukan = months.map(m => db.kas.filter(k => k.jenis === 'Pemasukan' && String(k.tanggal).startsWith(m)).reduce((a, b) => a + (Number(b.nominal) || 0), 0));
       const pengeluaran = months.map(m => db.kas.filter(k => k.jenis === 'Pengeluaran' && String(k.tanggal).startsWith(m)).reduce((a, b) => a + (Number(b.nominal) || 0), 0));
 
@@ -890,25 +948,135 @@
       if (kasChartInstance) kasChartInstance.destroy();
       kasChartInstance = new Chart(ctx, {
         type: 'bar',
-        data: {
-          labels: months,
-          datasets: [
-            { label: 'Pemasukan', data: pemasukan, backgroundColor: '#10b981', borderRadius: 6 },
-            { label: 'Pengeluaran', data: pengeluaran, backgroundColor: '#f43f5e', borderRadius: 6 }
-          ]
-        },
+        data: { labels: months, datasets: [{ label: 'Pemasukan', data: pemasukan, backgroundColor: '#10b981', borderRadius: 6 }, { label: 'Pengeluaran', data: pengeluaran, backgroundColor: '#f43f5e', borderRadius: 6 }] },
         options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
       });
     }
 
-    // --- WARGA (PENGURUS ONLY) ---
+    // =========================================================
+    // CRUD REFERENSI: PENGURUS & RT/RW (KHUSUS SUPER ADMIN)
+    // =========================================================
+    function switchRefTab(tab) {
+      document.getElementById('ref-pengurus').classList.toggle('hidden', tab !== 'pengurus');
+      document.getElementById('ref-rtrw').classList.toggle('hidden', tab !== 'rtrw');
+      document.getElementById('tab-ref-pengurus').className = tab === 'pengurus' ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-blue-700 text-white' : 'px-4 py-2 rounded-lg text-sm font-semibold bg-white border text-slate-700';
+      document.getElementById('tab-ref-rtrw').className = tab === 'rtrw' ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-blue-700 text-white' : 'px-4 py-2 rounded-lg text-sm font-semibold bg-white border text-slate-700';
+    }
+
+    function renderRefPengurus() {
+      document.getElementById('tableRefPengurus').innerHTML = db.pengurus.length ? db.pengurus.map(p => {
+        const wil = p.rtrwId === 'ALL' ? 'Semua Wilayah' : (() => {
+          const r = db.ref_rtrw.find(x => x.id === p.rtrwId);
+          return r ? `RT ${r.rt} / RW ${r.rw}` : (p.rtrwId || '-');
+        })();
+        const isDefaultSuper = p.id === 'PGR-SUPERADMIN';
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-3"><div class="font-semibold">${esc(p.nama)}</div><div class="text-xs text-slate-500">${esc(p.jabatan)} • ${esc(p.noHp || '-')}</div></td>
+          <td class="p-3"><div class="font-mono text-xs font-semibold">${esc(p.username)}</div><div class="text-xs text-slate-400">PIN: ${esc(p.pin)}</div></td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${p.role==='Super Admin'?'bg-amber-100 text-amber-800':'bg-blue-100 text-blue-700'}">${esc(p.role)}</span><div class="text-xs text-slate-500 mt-0.5">${esc(wil)}</div></td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${p.status==='Aktif'?'bg-emerald-100 text-emerald-700':'bg-slate-200 text-slate-600'}">${esc(p.status)}</span></td>
+          <td class="p-3 text-right space-x-2">
+            <button onclick="openRefPengurusModal('${esc(p.id)}')" class="text-blue-600 hover:underline text-xs">Edit</button>
+            ${isDefaultSuper ? '<span class="text-[11px] text-slate-400">Default</span>' : `<button onclick="removeRecord('pengurus','${esc(p.id)}')" class="text-rose-600 hover:underline text-xs">Hapus</button>`}
+          </td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data referensi pengurus.</td></tr>';
+    }
+
+    function openRefPengurusModal(id = '') {
+      if (!isSuperAdmin()) return;
+      const p = id ? (db.pengurus.find(x => x.id === id) || {}) : {};
+      const rtrwOpts = `<option value="ALL" ${p.rtrwId==='ALL'?'selected':''}>Semua Wilayah (Super Admin)</option>` +
+        db.ref_rtrw.map(r => `<option value="${esc(r.id)}" ${p.rtrwId===r.id?'selected':''}>RT ${esc(r.rt)} / RW ${esc(r.rw)} - ${esc(r.kelurahan)}</option>`).join('');
+
+      openModal(p.id ? 'Edit Referensi Pengurus' : 'Tambah Pengurus / Admin', `
+        <form onsubmit="submitItem(event, 'pengurus')" class="space-y-3 text-sm">
+          <input type="hidden" name="id" value="${esc(p.id || '')}">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label>Username Login</label><input name="username" value="${esc(p.username||'')}" required placeholder="tanpa spasi" class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>PIN Akses</label><input name="pin" value="${esc(p.pin||'123456')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label>Nama Lengkap</label><input name="nama" value="${esc(p.nama||'')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>Jabatan</label><input name="jabatan" value="${esc(p.jabatan||'')}" placeholder="Ketua RT / Bendahara" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label>Role Akses</label><select name="role" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${p.role==='Pengurus'?'selected':''}>Pengurus</option><option ${p.role==='Super Admin'?'selected':''}>Super Admin</option></select></div>
+            <div><label>Wilayah RT/RW</label><select name="rtrwId" class="w-full border rounded-lg px-3 py-2 mt-1">${rtrwOpts}</select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label>No. HP / WA</label><input name="noHp" value="${esc(p.noHp||'')}" class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>Status Akun</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${p.status==='Aktif'?'selected':''}>Aktif</option><option ${p.status==='Nonaktif'?'selected':''}>Nonaktif</option></select></div>
+          </div>
+          <button type="submit" class="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold mt-2">Simpan Pengurus</button>
+        </form>`);
+    }
+
+    function renderRefRtrw() {
+      document.getElementById('tableRefRtrw').innerHTML = db.ref_rtrw.length ? db.ref_rtrw.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-bold text-blue-800">RT ${esc(r.rt)} / RW ${esc(r.rw)}</td>
+          <td class="p-3"><div>Kel. ${esc(r.kelurahan)}, Kec. ${esc(r.kecamatan)}</div><div class="text-xs text-slate-500">${esc(r.kota)}</div></td>
+          <td class="p-3"><div class="text-xs"><b>RT:</b> ${esc(r.ketuaRt)}</div><div class="text-xs text-slate-500"><b>RW:</b> ${esc(r.ketuaRw)}</div></td>
+          <td class="p-3"><div class="text-xs font-semibold">${fmtRp(r.iuranDefault)}</div><span class="px-2 py-0.5 rounded-full text-[11px] ${r.status==='Aktif'?'bg-emerald-100 text-emerald-700':'bg-slate-200 text-slate-600'}">${esc(r.status)}</span></td>
+          <td class="p-3 text-right space-x-2">
+            <button onclick="applyRtrwToSettings('${esc(r.id)}')" class="text-emerald-600 hover:underline text-xs font-semibold" title="Terapkan ke Kop Surat & Header">Terapkan</button>
+            <button onclick="openRefRtrwModal('${esc(r.id)}')" class="text-blue-600 hover:underline text-xs">Edit</button>
+            <button onclick="removeRecord('ref_rtrw','${esc(r.id)}')" class="text-rose-600 hover:underline text-xs">Hapus</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data referensi RT/RW.</td></tr>';
+    }
+
+    function openRefRtrwModal(id = '') {
+      if (!isSuperAdmin()) return;
+      const r = id ? (db.ref_rtrw.find(x => x.id === id) || {}) : {};
+      openModal(r.id ? 'Edit Referensi RT/RW' : 'Tambah Wilayah RT/RW', `
+        <form onsubmit="submitItem(event, 'ref_rtrw')" class="space-y-3 text-sm">
+          <input type="hidden" name="id" value="${esc(r.id || '')}">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label>Nomor RT</label><input name="rt" value="${esc(r.rt||'')}" placeholder="003" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>Nomor RW</label><input name="rw" value="${esc(r.rw||'')}" placeholder="005" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div><label>Kelurahan</label><input name="kelurahan" value="${esc(r.kelurahan||'')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>Kecamatan</label><input name="kecamatan" value="${esc(r.kecamatan||'')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>Kota/Kab</label><input name="kota" value="${esc(r.kota||'')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label>Nama Ketua RT</label><input name="ketuaRt" value="${esc(r.ketuaRt||'')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>Nama Ketua RW</label><input name="ketuaRw" value="${esc(r.ketuaRw||'')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label>Iuran Default (Rp)</label><input type="number" name="iuranDefault" value="${esc(r.iuranDefault||25000)}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+            <div><label>Status</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${r.status==='Aktif'?'selected':''}>Aktif</option><option ${r.status==='Nonaktif'?'selected':''}>Nonaktif</option></select></div>
+          </div>
+          <button type="submit" class="w-full bg-indigo-700 text-white py-2.5 rounded-lg font-semibold mt-2">Simpan Wilayah</button>
+        </form>`);
+    }
+
+    async function applyRtrwToSettings(id) {
+      const r = db.ref_rtrw.find(x => x.id === id);
+      if (!r || !confirm(`Terapkan RT ${r.rt} / RW ${r.rw} (${r.kelurahan}) sebagai wilayah aktif untuk Header & Kop Surat?`)) return;
+      showLoading(true, 'Menerapkan wilayah aktif...');
+      try {
+        await apiSaveSettings({
+          rt: r.rt, rw: r.rw, kelurahan: r.kelurahan, kecamatan: r.kecamatan,
+          kota: r.kota, ketuaRt: r.ketuaRt, ketuaRw: r.ketuaRw, iuranDefault: r.iuranDefault
+        });
+        await refreshAllData();
+      } catch (err) {
+        showLoading(false);
+        alert(err.message);
+      }
+    }
+
+    // =========================================================
+    // WARGA, KEUANGAN, SURAT, INFO, PENGADUAN
+    // =========================================================
     function renderWarga() {
       const q = (document.getElementById('searchWarga').value || '').toLowerCase();
       const fh = document.getElementById('filterHunian').value;
-      const list = db.warga.filter(w =>
-        (!fh || w.statusHunian === fh) &&
-        ((w.nama || '').toLowerCase().includes(q) || (w.nik || '').includes(q) || (w.alamat || '').toLowerCase().includes(q))
-      );
+      const list = db.warga.filter(w => (!fh || w.statusHunian === fh) && ((w.nama || '').toLowerCase().includes(q) || (w.nik || '').includes(q) || (w.alamat || '').toLowerCase().includes(q)));
       document.getElementById('tableWarga').innerHTML = list.length ? list.map(w => `
         <tr class="hover:bg-slate-50">
           <td class="p-3"><div class="font-semibold">${esc(w.nama)} (${esc(w.jk)})</div><div class="text-xs text-slate-500">NIK: ${esc(w.nik)}</div></td>
@@ -946,7 +1114,6 @@
         </form>`);
     }
 
-    // --- KEUANGAN & IURAN ---
     function switchKeuTab(tab) {
       document.getElementById('keu-iuran').classList.toggle('hidden', tab !== 'iuran');
       document.getElementById('keu-kas').classList.toggle('hidden', tab !== 'kas');
@@ -958,23 +1125,15 @@
       const bulan = document.getElementById('iuranBulan').value;
       const kkList = db.warga.filter(w => w.statusKeluarga === 'Kepala Keluarga');
       let target = kkList.length ? kkList : db.warga;
-
       if (isWarga()) {
-        const hhIds = getMyHouseholdIds();
-        target = target.filter(w => hhIds.includes(w.id));
-        if (!target.length) target = [session.warga];
+        target = target.filter(w => getMyHouseholdIds().includes(w.id));
+        if (!target.length) target = [session.user];
       }
-
       document.getElementById('tableIuran').innerHTML = target.length ? target.map(w => {
         const paid = db.iuran.find(i => i.wargaId === w.id && i.bulan === bulan && i.status === 'Lunas');
-        let actionHtml = '';
-        if (paid) {
-          actionHtml = `<span class="text-xs font-semibold text-emerald-700">${fmtRp(paid.nominal)}</span>`;
-        } else if (isPengurus()) {
-          actionHtml = `<button onclick="bayarIuran('${esc(w.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg">Tandai Lunas</button>`;
-        } else {
-          actionHtml = `<span class="text-xs text-slate-400">Tagihan: ${fmtRp(db.settings.iuranDefault || 25000)}</span>`;
-        }
+        let actionHtml = paid ? `<span class="text-xs font-semibold text-emerald-700">${fmtRp(paid.nominal)}</span>`
+          : isPengurus() ? `<button onclick="bayarIuran('${esc(w.id)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-1.5 rounded-lg">Tandai Lunas</button>`
+          : `<span class="text-xs text-slate-400">Tagihan: ${fmtRp(db.settings.iuranDefault || 25000)}</span>`;
         return `<tr class="hover:bg-slate-50">
           <td class="p-3 font-medium">${esc(w.nama)}</td>
           <td class="p-3 text-slate-600">${esc(w.alamat)}</td>
@@ -992,13 +1151,8 @@
       const nominal = db.settings.iuranDefault || 25000;
       if (!confirm(`Catat iuran bulan ${bulan} atas nama ${w.nama} sebesar ${fmtRp(nominal)}?`)) return;
       showLoading(true, 'Menyimpan iuran & buku kas...');
-      try {
-        await apiMarkIuranPaid({ wargaId: w.id, namaWarga: w.nama, bulan, nominal });
-        await refreshAllData();
-      } catch (err) {
-        showLoading(false);
-        alert(err.message);
-      }
+      try { await apiMarkIuranPaid({ wargaId: w.id, namaWarga: w.nama, bulan, nominal }); await refreshAllData(); }
+      catch (err) { showLoading(false); alert(err.message); }
     }
 
     function renderKas() {
@@ -1022,33 +1176,25 @@
             <div><label>Tanggal</label><input type="date" name="tanggal" value="${todayStr()}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
             <div><label>Jenis</label><select name="jenis" class="w-full border rounded-lg px-3 py-2 mt-1"><option>Pemasukan</option><option>Pengeluaran</option></select></div>
           </div>
-          <div><label>Kategori</label><input name="kategori" placeholder="Contoh: Iuran, Kebersihan, Sumbangan" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
+          <div><label>Kategori</label><input name="kategori" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
           <div><label>Keterangan</label><input name="keterangan" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
           <div><label>Nominal (Rp)</label><input type="number" name="nominal" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
           <button type="submit" class="w-full bg-emerald-600 text-white py-2.5 rounded-lg font-semibold">Simpan Transaksi</button>
         </form>`);
     }
 
-    // --- SURAT ---
     function renderSurat() {
       const admin = isPengurus();
       let list = [...db.surat].reverse();
-      if (!admin) {
-        list = list.filter(s => s.nik === session.warga.nik);
-      }
-
+      if (!admin) list = list.filter(s => s.nik === session.user.nik);
       document.getElementById('tableSurat').innerHTML = list.length ? list.map(s => {
-        let actions = '';
-        if (admin) {
-          actions = `
-            <button onclick="cetakSurat('${esc(s.id)}')" class="text-indigo-600 hover:underline text-xs font-semibold"><i class="fa-solid fa-print"></i> Cetak</button>
-            <button onclick="openSuratModal('${esc(s.id)}')" class="text-blue-600 hover:underline text-xs">Edit</button>
-            <button onclick="removeRecord('Surat','${esc(s.id)}')" class="text-rose-600 hover:underline text-xs">Hapus</button>`;
-        } else {
-          actions = s.status === 'Selesai'
+        const actions = admin
+          ? `<button onclick="cetakSurat('${esc(s.id)}')" class="text-indigo-600 hover:underline text-xs font-semibold"><i class="fa-solid fa-print"></i> Cetak</button>
+             <button onclick="openSuratModal('${esc(s.id)}')" class="text-blue-600 hover:underline text-xs">Edit</button>
+             <button onclick="removeRecord('Surat','${esc(s.id)}')" class="text-rose-600 hover:underline text-xs">Hapus</button>`
+          : (s.status === 'Selesai'
             ? `<button onclick="cetakSurat('${esc(s.id)}')" class="bg-indigo-600 text-white px-2.5 py-1 rounded text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i>Cetak</button>`
-            : `<span class="text-xs text-slate-400">Menunggu ACC</span>`;
-        }
+            : `<span class="text-xs text-slate-400">Menunggu ACC</span>`);
         return `<tr class="hover:bg-slate-50">
           <td class="p-3"><div class="font-semibold">${esc(s.nomorSurat)}</div><div class="text-xs text-slate-500">${esc(s.tanggal)}</div></td>
           <td class="p-3"><div>${esc(s.namaWarga)}</div><div class="text-xs text-slate-500">NIK: ${esc(s.nik)}</div></td>
@@ -1063,27 +1209,21 @@
       const admin = isPengurus();
       const s = (admin && id) ? (db.surat.find(x => x.id === id) || {}) : {};
       const nextNo = s.nomorSurat || `${String(db.surat.length + 1).padStart(3,'0')}/RT${db.settings.rt||'003'}-RW${db.settings.rw||'005'}/${new Date().getFullYear()}`;
-      const defaultNama = admin ? (s.namaWarga || '') : session.warga.nama;
-      const defaultNik = admin ? (s.nik || '') : session.warga.nik;
-
       openModal(s.id ? 'Edit Surat Pengantar' : 'Ajukan Surat Pengantar', `
         <form onsubmit="submitItem(event, 'Surat')" class="space-y-3 text-sm">
           <input type="hidden" name="id" value="${esc(s.id||'')}">
           <div class="grid grid-cols-2 gap-3">
-            <div><label>Nomor Surat</label><input name="nomorSurat" value="${esc(nextNo)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
+            <div><label>Nomor Surat</label><input name="nomorSurat" value="${esc(nextNo)}" ${admin?'':'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin?'':'bg-slate-100'}"></div>
             <div><label>Tanggal</label><input type="date" name="tanggal" value="${esc(s.tanggal||todayStr())}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label>Nama Pemohon</label><input name="namaWarga" value="${esc(defaultNama)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
-            <div><label>NIK</label><input name="nik" value="${esc(defaultNik)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
+            <div><label>Nama Pemohon</label><input name="namaWarga" value="${esc(admin?(s.namaWarga||''):session.user.nama)}" ${admin?'':'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin?'':'bg-slate-100'}"></div>
+            <div><label>NIK</label><input name="nik" value="${esc(admin?(s.nik||''):session.user.nik)}" ${admin?'':'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin?'':'bg-slate-100'}"></div>
           </div>
           <div><label>Jenis Surat</label><input name="jenisSurat" value="${esc(s.jenisSurat||'Surat Pengantar KTP/KK')}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
           <div><label>Keperluan</label><textarea name="keperluan" rows="2" required class="w-full border rounded-lg px-3 py-2 mt-1">${esc(s.keperluan||'')}</textarea></div>
-          ${admin
-            ? `<div><label>Status</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${s.status==='Pending'?'selected':''}>Pending</option><option ${s.status==='Selesai'?'selected':''}>Selesai</option></select></div>`
-            : `<input type="hidden" name="status" value="Pending">`
-          }
-          <button type="submit" class="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold">Kirim / Simpan Surat</button>
+          ${admin ? `<div><label>Status</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${s.status==='Pending'?'selected':''}>Pending</option><option ${s.status==='Selesai'?'selected':''}>Selesai</option></select></div>` : `<input type="hidden" name="status" value="Pending">`}
+          <button type="submit" class="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold">Simpan Surat</button>
         </form>`);
     }
 
@@ -1092,115 +1232,51 @@
       if (!s) return;
       const cfg = db.settings || {};
       const w = window.open('', '_blank', 'width=800,height=900');
-      w.document.write(`
-        <html><head><title>Cetak Surat - ${esc(s.nomorSurat)}</title>
-        <style>body{font-family:'Times New Roman',serif;padding:40px;color:#000;line-height:1.6;} .kop{text-align:center;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:25px;} .ttd{display:flex;justify-content:space-between;margin-top:60px;text-align:center;} @media print{.no-print{display:none;}}</style>
-        </head><body>
-        <div class="no-print" style="margin-bottom:20px;text-align:right;"><button onclick="window.print()" style="padding:8px 16px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;cursor:pointer;">Cetak / Simpan PDF</button></div>
-        <div class="kop">
-          <h3 style="margin:0;">RUKUN TETANGGA ${esc(cfg.rt)} / RUKUN WARGA ${esc(cfg.rw)}</h3>
-          <h4 style="margin:2px 0;">KELURAHAN ${esc(cfg.kelurahan).toUpperCase()} - KECAMATAN ${esc(cfg.kecamatan).toUpperCase()}</h4>
-          <p style="margin:0;font-size:14px;">${esc(cfg.kota)}</p>
-        </div>
-        <div style="text-align:center;margin-bottom:25px;">
-          <h3 style="margin:0;text-decoration:underline;">${esc(s.jenisSurat).toUpperCase()}</h3>
-          <p style="margin:4px 0;">Nomor: ${esc(s.nomorSurat)}</p>
-        </div>
-        <p>Yang bertanda tangan di bawah ini Ketua RT ${esc(cfg.rt)} / RW ${esc(cfg.rw)} Kelurahan ${esc(cfg.kelurahan)}, menerangkan bahwa:</p>
-        <table style="margin:15px 0 15px 25px;">
-          <tr><td style="width:140px;">Nama Lengkap</td><td>: <b>${esc(s.namaWarga)}</b></td></tr>
-          <tr><td>NIK</td><td>: ${esc(s.nik)}</td></tr>
-          <tr><td>Keperluan</td><td>: ${esc(s.keperluan)}</td></tr>
-        </table>
-        <p>Demikian surat pengantar ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>
-        <div class="ttd">
-          <div><p>Mengetahui,<br>Ketua RW ${esc(cfg.rw)}</p><br><br><p><b><u>${esc(cfg.ketuaRw)}</u></b></p></div>
-          <div><p>${esc(cfg.kota)}, ${esc(s.tanggal)}<br>Ketua RT ${esc(cfg.rt)}</p><br><br><p><b><u>${esc(cfg.ketuaRt)}</u></b></p></div>
-        </div>
-        </body></html>`);
+      w.document.write(`<html><head><title>Cetak Surat - ${esc(s.nomorSurat)}</title><style>body{font-family:'Times New Roman',serif;padding:40px;color:#000;line-height:1.6;} .kop{text-align:center;border-bottom:3px double #000;padding-bottom:10px;margin-bottom:25px;} .ttd{display:flex;justify-content:space-between;margin-top:60px;text-align:center;} @media print{.no-print{display:none;}}</style></head><body><div class="no-print" style="margin-bottom:20px;text-align:right;"><button onclick="window.print()" style="padding:8px 16px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;cursor:pointer;">Cetak / Simpan PDF</button></div><div class="kop"><h3 style="margin:0;">RUKUN TETANGGA ${esc(cfg.rt)} / RUKUN WARGA ${esc(cfg.rw)}</h3><h4 style="margin:2px 0;">KELURAHAN ${esc(cfg.kelurahan).toUpperCase()} - KECAMATAN ${esc(cfg.kecamatan).toUpperCase()}</h4><p style="margin:0;font-size:14px;">${esc(cfg.kota)}</p></div><div style="text-align:center;margin-bottom:25px;"><h3 style="margin:0;text-decoration:underline;">${esc(s.jenisSurat).toUpperCase()}</h3><p style="margin:4px 0;">Nomor: ${esc(s.nomorSurat)}</p></div><p>Yang bertanda tangan di bawah ini Ketua RT ${esc(cfg.rt)} / RW ${esc(cfg.rw)} Kelurahan ${esc(cfg.kelurahan)}, menerangkan bahwa:</p><table style="margin:15px 0 15px 25px;"><tr><td style="width:140px;">Nama Lengkap</td><td>: <b>${esc(s.namaWarga)}</b></td></tr><tr><td>NIK</td><td>: ${esc(s.nik)}</td></tr><tr><td>Keperluan</td><td>: ${esc(s.keperluan)}</td></tr></table><p>Demikian surat pengantar ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p><div class="ttd"><div><p>Mengetahui,<br>Ketua RW ${esc(cfg.rw)}</p><br><br><p><b><u>${esc(cfg.ketuaRw)}</u></b></p></div><div><p>${esc(cfg.kota)}, ${esc(s.tanggal)}<br>Ketua RT ${esc(cfg.rt)}</p><br><br><p><b><u>${esc(cfg.ketuaRt)}</u></b></p></div></div></body></html>`);
       w.document.close();
     }
 
-    // --- PENGUMUMAN & RONDA ---
     function renderInfo() {
       const admin = isPengurus();
       document.getElementById('listPengumuman').innerHTML = db.pengumuman.length ? [...db.pengumuman].reverse().map(p => `
         <div class="p-3 border rounded-lg flex justify-between gap-2">
-          <div>
-            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">${esc(p.kategori)}</span>
-            <span class="text-xs text-slate-400 ml-2">${esc(p.tanggal)}</span>
-            <h4 class="font-bold mt-1">${esc(p.judul)}</h4>
-            <p class="text-slate-600 text-xs mt-1">${esc(p.isi)}</p>
-          </div>
+          <div><span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">${esc(p.kategori)}</span><span class="text-xs text-slate-400 ml-2">${esc(p.tanggal)}</span><h4 class="font-bold mt-1">${esc(p.judul)}</h4><p class="text-slate-600 text-xs mt-1">${esc(p.isi)}</p></div>
           ${admin ? `<button onclick="removeRecord('Pengumuman','${esc(p.id)}')" class="text-rose-500 text-xs self-start">Hapus</button>` : ''}
         </div>`).join('') : '<p class="text-slate-400">Belum ada pengumuman.</p>';
 
       document.getElementById('listRonda').innerHTML = db.ronda.length ? db.ronda.map(r => `
         <div class="p-3 border rounded-lg flex justify-between gap-2">
-          <div>
-            <span class="font-bold text-indigo-700">${esc(r.hari)}</span> <span class="text-xs text-slate-500">(Koor: ${esc(r.koordinator)})</span>
-            <p class="text-xs text-slate-700 mt-1">Petugas: ${esc(r.petugas)}</p>
-            <p class="text-xs text-slate-400">${esc(r.catatan)}</p>
-          </div>
+          <div><span class="font-bold text-indigo-700">${esc(r.hari)}</span> <span class="text-xs text-slate-500">(Koor: ${esc(r.koordinator)})</span><p class="text-xs text-slate-700 mt-1">Petugas: ${esc(r.petugas)}</p><p class="text-xs text-slate-400">${esc(r.catatan)}</p></div>
           ${admin ? `<button onclick="removeRecord('Ronda','${esc(r.id)}')" class="text-rose-500 text-xs self-start">Hapus</button>` : ''}
         </div>`).join('') : '<p class="text-slate-400">Belum ada jadwal ronda.</p>';
     }
 
     function openPengumumanModal() {
       if (!isPengurus()) return;
-      openModal('Buat Pengumuman', `
-        <form onsubmit="submitItem(event, 'Pengumuman')" class="space-y-3 text-sm">
-          <div class="grid grid-cols-2 gap-3">
-            <div><label>Tanggal</label><input type="date" name="tanggal" value="${todayStr()}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
-            <div><label>Kategori</label><select name="kategori" class="w-full border rounded-lg px-3 py-2 mt-1"><option>Kegiatan</option><option>Keuangan</option><option>Keamanan</option><option>Umum</option></select></div>
-          </div>
-          <div><label>Judul</label><input name="judul" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
-          <div><label>Isi Pengumuman</label><textarea name="isi" rows="3" required class="w-full border rounded-lg px-3 py-2 mt-1"></textarea></div>
-          <button type="submit" class="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold">Simpan</button>
-        </form>`);
+      openModal('Buat Pengumuman', `<form onsubmit="submitItem(event, 'Pengumuman')" class="space-y-3 text-sm"><div class="grid grid-cols-2 gap-3"><div><label>Tanggal</label><input type="date" name="tanggal" value="${todayStr()}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div><div><label>Kategori</label><select name="kategori" class="w-full border rounded-lg px-3 py-2 mt-1"><option>Kegiatan</option><option>Keuangan</option><option>Keamanan</option><option>Umum</option></select></div></div><div><label>Judul</label><input name="judul" required class="w-full border rounded-lg px-3 py-2 mt-1"></div><div><label>Isi Pengumuman</label><textarea name="isi" rows="3" required class="w-full border rounded-lg px-3 py-2 mt-1"></textarea></div><button type="submit" class="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold">Simpan</button></form>`);
     }
 
     function openRondaModal() {
       if (!isPengurus()) return;
-      openModal('Tambah Jadwal Ronda', `
-        <form onsubmit="submitItem(event, 'Ronda')" class="space-y-3 text-sm">
-          <div><label>Hari</label><select name="hari" class="w-full border rounded-lg px-3 py-2 mt-1"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option></select></div>
-          <div><label>Koordinator</label><input name="koordinator" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
-          <div><label>Daftar Petugas</label><textarea name="petugas" rows="2" required class="w-full border rounded-lg px-3 py-2 mt-1"></textarea></div>
-          <div><label>Catatan / Lokasi Pos</label><input name="catatan" value="Pos Kamling Utama" class="w-full border rounded-lg px-3 py-2 mt-1"></div>
-          <button type="submit" class="w-full bg-indigo-700 text-white py-2.5 rounded-lg font-semibold">Simpan</button>
-        </form>`);
+      openModal('Tambah Jadwal Ronda', `<form onsubmit="submitItem(event, 'Ronda')" class="space-y-3 text-sm"><div><label>Hari</label><select name="hari" class="w-full border rounded-lg px-3 py-2 mt-1"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option></select></div><div><label>Koordinator</label><input name="koordinator" required class="w-full border rounded-lg px-3 py-2 mt-1"></div><div><label>Daftar Petugas</label><textarea name="petugas" rows="2" required class="w-full border rounded-lg px-3 py-2 mt-1"></textarea></div><div><label>Catatan / Lokasi Pos</label><input name="catatan" value="Pos Kamling Utama" class="w-full border rounded-lg px-3 py-2 mt-1"></div><button type="submit" class="w-full bg-indigo-700 text-white py-2.5 rounded-lg font-semibold">Simpan</button></form>`);
     }
 
-    // --- PENGADUAN ---
     function renderPengaduan() {
       const admin = isPengurus();
       let list = [...db.pengaduan].reverse();
-      if (!admin) {
-        list = list.filter(a => a.pelapor === session.warga.nama);
-      }
-
+      if (!admin) list = list.filter(a => a.pelapor === session.user.nama);
       document.getElementById('listPengaduan').innerHTML = list.length ? list.map(a => `
         <div class="bg-white p-4 rounded-xl shadow-sm border space-y-2 text-sm">
-          <div class="flex justify-between items-center">
-            <span class="font-bold">${esc(a.pelapor)} <span class="text-xs font-normal text-slate-400">• ${esc(a.tanggal)}</span></span>
-            <span class="px-2 py-0.5 rounded-full text-xs font-medium ${a.status==='Selesai'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(a.status)}</span>
-          </div>
+          <div class="flex justify-between items-center"><span class="font-bold">${esc(a.pelapor)} <span class="text-xs font-normal text-slate-400">• ${esc(a.tanggal)}</span></span><span class="px-2 py-0.5 rounded-full text-xs font-medium ${a.status==='Selesai'?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700'}">${esc(a.status)}</span></div>
           <p class="text-xs text-blue-700 font-semibold">${esc(a.kategori)}</p>
           <p class="text-slate-600">${esc(a.isi)}</p>
-          ${admin ? `
-            <div class="flex justify-end gap-2 pt-2 border-t text-xs">
-              <button onclick="openPengaduanModal('${esc(a.id)}')" class="text-blue-600 hover:underline">Ubah Status</button>
-              <button onclick="removeRecord('Pengaduan','${esc(a.id)}')" class="text-rose-600 hover:underline">Hapus</button>
-            </div>` : ''}
+          ${admin ? `<div class="flex justify-end gap-2 pt-2 border-t text-xs"><button onclick="openPengaduanModal('${esc(a.id)}')" class="text-blue-600 hover:underline">Ubah Status</button><button onclick="removeRecord('Pengaduan','${esc(a.id)}')" class="text-rose-600 hover:underline">Hapus</button></div>` : ''}
         </div>`).join('') : '<p class="text-slate-400">Belum ada pengaduan.</p>';
     }
 
     function openPengaduanModal(id = '') {
       const admin = isPengurus();
       const a = (admin && id) ? (db.pengaduan.find(x => x.id === id) || {}) : {};
-      const defaultPelapor = admin ? (a.pelapor || '') : session.warga.nama;
-
       openModal(a.id ? 'Update Pengaduan' : 'Kirim Pengaduan Warga', `
         <form onsubmit="submitItem(event, 'Pengaduan')" class="space-y-3 text-sm">
           <input type="hidden" name="id" value="${esc(a.id||'')}">
@@ -1208,12 +1284,9 @@
             <div><label>Tanggal</label><input type="date" name="tanggal" value="${esc(a.tanggal||todayStr())}" required class="w-full border rounded-lg px-3 py-2 mt-1"></div>
             <div><label>Kategori</label><select name="kategori" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${a.kategori==='Fasilitas'?'selected':''}>Fasilitas</option><option ${a.kategori==='Keamanan'?'selected':''}>Keamanan</option><option ${a.kategori==='Kebersihan'?'selected':''}>Kebersihan</option><option ${a.kategori==='Sosial'?'selected':''}>Sosial</option></select></div>
           </div>
-          <div><label>Nama Pelapor</label><input name="pelapor" value="${esc(defaultPelapor)}" ${admin ? '' : 'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin ? '' : 'bg-slate-100'}"></div>
+          <div><label>Nama Pelapor</label><input name="pelapor" value="${esc(admin?(a.pelapor||''):session.user.nama)}" ${admin?'':'readonly'} required class="w-full border rounded-lg px-3 py-2 mt-1 ${admin?'':'bg-slate-100'}"></div>
           <div><label>Isi Laporan</label><textarea name="isi" rows="3" required class="w-full border rounded-lg px-3 py-2 mt-1">${esc(a.isi||'')}</textarea></div>
-          ${admin
-            ? `<div><label>Status</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${a.status==='Baru'?'selected':''}>Baru</option><option ${a.status==='Diproses'?'selected':''}>Diproses</option><option ${a.status==='Selesai'?'selected':''}>Selesai</option></select></div>`
-            : `<input type="hidden" name="status" value="Baru">`
-          }
+          ${admin ? `<div><label>Status</label><select name="status" class="w-full border rounded-lg px-3 py-2 mt-1"><option ${a.status==='Baru'?'selected':''}>Baru</option><option ${a.status==='Diproses'?'selected':''}>Diproses</option><option ${a.status==='Selesai'?'selected':''}>Selesai</option></select></div>` : `<input type="hidden" name="status" value="Baru">`}
           <button type="submit" class="w-full bg-blue-700 text-white py-2.5 rounded-lg font-semibold">Kirim Pengaduan</button>
         </form>`);
     }
@@ -1236,65 +1309,45 @@
       const obj = Object.fromEntries(new FormData(e.target).entries());
       closeModal();
       showLoading(true, 'Menyimpan ke Supabase...');
-      try {
-        await apiSaveItem(tableName, obj);
-        await refreshAllData();
-      } catch (err) {
-        showLoading(false);
-        alert(err.message);
-      }
+      try { await apiSaveItem(tableName, obj); await refreshAllData(); }
+      catch (err) { showLoading(false); alert(err.message); }
     }
 
     async function removeRecord(tableName, id) {
       if (!isPengurus()) return;
+      if (tableName === 'pengurus' && id === 'PGR-SUPERADMIN') return alert('Akun Super Admin default tidak boleh dihapus.');
       if (!confirm('Yakin ingin menghapus data ini dari Supabase?')) return;
       showLoading(true, 'Menghapus data...');
-      try {
-        await apiDeleteItem(tableName, id);
-        await refreshAllData();
-      } catch (err) {
-        showLoading(false);
-        alert(err.message);
-      }
+      try { await apiDeleteItem(tableName, id); await refreshAllData(); }
+      catch (err) { showLoading(false); alert(err.message); }
     }
 
     async function handleSaveSettings(e) {
       e.preventDefault();
       if (!isPengurus()) return;
-      const payload = {
-        rt: document.getElementById('setRt').value,
-        rw: document.getElementById('setRw').value,
-        kelurahan: document.getElementById('setKelurahan').value,
-        kecamatan: document.getElementById('setKecamatan').value,
-        kota: document.getElementById('setKota').value,
-        ketuaRt: document.getElementById('setKetuaRt').value,
-        ketuaRw: document.getElementById('setKetuaRw').value,
-        iuranDefault: document.getElementById('setIuran').value,
-        pin: document.getElementById('setPinBaru').value.trim()
-      };
       showLoading(true, 'Menyimpan pengaturan...');
       try {
-        const res = await apiSaveSettings(payload);
-        if (res.newPin) {
-          session.pin = res.newPin;
-          sessionStorage.setItem('rtrw_session', JSON.stringify(session));
-        }
+        await apiSaveSettings({
+          rt: document.getElementById('setRt').value,
+          rw: document.getElementById('setRw').value,
+          kelurahan: document.getElementById('setKelurahan').value,
+          kecamatan: document.getElementById('setKecamatan').value,
+          kota: document.getElementById('setKota').value,
+          ketuaRt: document.getElementById('setKetuaRt').value,
+          ketuaRw: document.getElementById('setKetuaRw').value,
+          iuranDefault: document.getElementById('setIuran').value
+        });
         await refreshAllData();
-      } catch (err) {
-        showLoading(false);
-        alert(err.message);
-      }
+      } catch (err) { showLoading(false); alert(err.message); }
     }
 
     function exportCSV(type) {
-      if (!isPengurus()) return;
       const rows = db[type] || [];
       if (!rows.length) return alert('Belum ada data untuk diekspor.');
       const keys = Object.keys(rows[0]);
       const csv = [keys.join(','), ...rows.map(r => keys.map(k => `"${String(r[k]||'').replace(/"/g,'""')}"`).join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
       a.download = `si-rtrw-${type}-${todayStr()}.csv`;
       a.click();
     }
