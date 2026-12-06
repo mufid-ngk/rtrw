@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SI-RTRW Online</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #f1f5f9;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Layar loading sementara saat GAS dimuat */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 9999;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #loader p {
+      font-size: 14px;
+      color: #cbd5e1;
+      letter-spacing: 0.3px;
+    }
+
+    /* Iframe penuh memenuhi layar */
+    #gasFrame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loader">
+    <div class="spinner"></div>
+    <p>Memuat Aplikasi SI-RTRW...</p>
+  </div>
+
+  <!-- Iframe Google Apps Script -->
+  <iframe
+    id="gasFrame"
+    title="SI-RTRW Online"
+    allow="fullscreen; clipboard-read; clipboard-write"
+    allowfullscreen>
+  </iframe>
+
+  <script>
+    // =========================================================
+    // GANTI LINK DI BAWAH INI DENGAN URL WEB APP GAS ANDA
+    // =========================================================
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbypQltgUKheuX47AX8upTzwgjSws9_oO-mNcl_qjphFSN2zmD8nOr9fK0sKI-KgRImH/exec";
+
+    const iframe = document.getElementById("gasFrame");
+    const loader = document.getElementById("loader");
+
+    iframe.src = GAS_URL;
+
+    iframe.addEventListener("load", function () {
+      loader.classList.add("hidden");
+    });
+
+    // Pengaman jika koneksi lambat agar loader tidak macet selamanya
+    setTimeout(function () {
+      loader.classList.add("hidden");
+    }, 8000);
+  </script>
+
+</body>
+</html>
